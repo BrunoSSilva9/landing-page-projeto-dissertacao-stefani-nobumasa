@@ -28,7 +28,7 @@
     --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth;scroll-padding-top:76px}
+  html{scroll-padding-top:76px}
   body{font-family:var(--sans);color:var(--texto);background:var(--areia);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:var(--verde)}
   :focus-visible{outline:3px solid var(--foco);outline-offset:3px;border-radius:4px}
@@ -360,6 +360,43 @@
           })(t0);
         }, 650);
       });
+    }
+
+    // Links internos com rolagem suave (feita aqui, e nao no CSS, para que
+    // a rolagem disparada de dentro do painel seja instantanea e detectavel)
+    document.querySelectorAll('a[href^="#"]').forEach(function(a){
+      a.addEventListener('click', function(ev){
+        var alvo = document.getElementById(a.getAttribute('href').slice(1));
+        if (!alvo) return;
+        ev.preventDefault();
+        alvo.scrollIntoView({behavior: calmo ? 'auto' : 'smooth', block: 'start'});
+        history.replaceState(null, '', a.getAttribute('href'));
+      });
+    });
+
+    // Painel do Looker Studio: ao trocar de pagina, o relatorio manda a pagina
+    // rolar ate o topo dele. Enquanto o foco esta no painel e a pessoa nao
+    // rolou a propria pagina, um salto brusco e desfeito.
+    var painel = document.querySelector('.tela iframe');
+    if (painel){
+      var posicao = window.scrollY, ultimaAcao = 0;
+      ['wheel','touchstart','touchmove','keydown','mousedown'].forEach(function(tipo){
+        window.addEventListener(tipo, function(){ ultimaAcao = Date.now(); }, {passive:true});
+      });
+      window.addEventListener('blur', function(){
+        // Clique dentro do painel: guarda a posicao atual
+        setTimeout(function(){ if (document.activeElement === painel) posicao = window.scrollY; }, 0);
+      });
+      window.addEventListener('scroll', function(){
+        var agora = window.scrollY;
+        var noPainel = document.activeElement === painel;
+        var acaoRecente = Date.now() - ultimaAcao < 700;
+        if (noPainel && !acaoRecente && Math.abs(agora - posicao) > 140){
+          window.scrollTo(0, posicao);
+          return;
+        }
+        posicao = agora;
+      }, {passive:true});
     }
 
     // Revelar blocos ao rolar
