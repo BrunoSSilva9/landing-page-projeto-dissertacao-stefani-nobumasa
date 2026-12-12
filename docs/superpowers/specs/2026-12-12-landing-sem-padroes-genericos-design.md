@@ -1,7 +1,7 @@
 # Landing sem padrões genéricos — design aprovado (12/12/2026)
 
-Aprovado pelo autor na conversa, com a fala "A distância, pois como eu moro em outro município…" no hero
-(acentos corrigidos) e a foto do campus enviada por ele.
+Aprovado pelo autor na conversa, com a foto do campus enviada por ele. A fala de estudante no hero, prevista no
+plano, foi retirada por pedido do autor (12/12/2026); o hero fica com título, autora, frase do achado e botão.
 
 ## Diagnóstico (o que saiu)
 Faixa de cinco números com barras e contador; hero com degradês e ondas SVG; Fraunces + Inter; terracota como
@@ -13,7 +13,7 @@ translúcido com desfoque; logotipo de folha genérico; seis raios de borda; tex
 - Paleta: branco, verde-floresta chapado, névoa #EDF3EF, açaí #6A2A5C como único acento (só áreas pequenas e
   chapadas, nunca fundo nem degradê; também no painel: "discorda" e barra mais alta de uma taxa).
 - Tipo: Newsreader (títulos, fala, frase) + Atkinson Hyperlegible Next (texto e interface).
-- Hero: verde chapado; texto à esquerda (H1, fala real, frase do achado, botão); foto do campus à direita.
+- Hero: verde chapado; texto à esquerda (H1, autora, frase do achado, botão); foto do campus à direita.
   A foto (960×539 de origem) NÃO é usada em largura total: ampliada 1,5× ficaria mole. Recorte de 720×470
   (sem a marca d'água da UFRA), 112 KB em JPEG, exibida a ~495 px (1,45× de densidade).
 - As sete dimensões viram links: abrem a aba do painel (evento `painel:aba`; sem JS, `?aba=…#painel`).
@@ -22,7 +22,7 @@ translúcido com desfoque; logotipo de folha genérico; seis raios de borda; tex
 
 ## Atribuição (pedido do autor, 12/12/2026)
 - Nome da autora no hero, logo abaixo do título: "por Stéfani Cristina Iijima Nobumasa".
-- Crédito da foto na legenda: "Foto: capa do perfil da UFRA no Instagram" (fotógrafo não identificado).
+- Crédito da foto na legenda: "Foto: capa do perfil da UFRA no Facebook" (fotógrafo não identificado).
 - Fonte (Atkinson Hyperlegible Next) mantida por decisão do autor.
 
 ## Anotações
