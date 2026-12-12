@@ -18,6 +18,7 @@ import zipfile
 PLANILHA_PADRAO = 'C:/Slides/PLANILHA DE RESPOSTAS DOS QUESTIONÁRIOS.xlsx'
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAIDA = os.path.join(RAIZ, 'src', 'dados', 'painel.json')
+SAIDA_ABERTAS = os.path.join(RAIZ, 'src', 'dados', 'abertas.json')
 ALVOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alvos_looker.json')
 
 OUTRA = 'Outra / não informado'
@@ -449,6 +450,12 @@ def conferir(painel, alvos):
     return erros
 
 
+def dividir(painel):
+    """Separa as respostas abertas do resto, que é carregado antes: (principal, abertas)."""
+    principal = {k: v for k, v in painel.items() if k != 'abertas'}
+    return principal, painel['abertas']
+
+
 def main(argv):
     caminho = argv[1] if len(argv) > 1 else PLANILHA_PADRAO
     painel = montar(ler_xlsx(caminho))
@@ -459,11 +466,14 @@ def main(argv):
         for e in erros:
             print(' -', e)
         return 1
+    principal, abertas = dividir(painel)
     os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
-    with open(SAIDA, 'w', encoding='utf-8') as f:
-        json.dump(painel, f, ensure_ascii=False, separators=(',', ':'))
+    for caminho, conteudo in ((SAIDA, principal), (SAIDA_ABERTAS, abertas)):
+        with open(caminho, 'w', encoding='utf-8') as f:
+            json.dump(conteudo, f, ensure_ascii=False, separators=(',', ':'))
     print('Conferência ok: 0 divergências')
-    print(f'Escrito {SAIDA} ({os.path.getsize(SAIDA) // 1024} KB)')
+    for caminho in (SAIDA, SAIDA_ABERTAS):
+        print(f'Escrito {caminho} ({os.path.getsize(caminho) // 1024} KB)')
     return 0
 
 

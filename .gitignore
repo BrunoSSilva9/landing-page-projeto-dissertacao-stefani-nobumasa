@@ -3,3 +3,4 @@ node_modules/
 dist/
 *.xlsx
 __pycache__/
+*.tsbuildinfo

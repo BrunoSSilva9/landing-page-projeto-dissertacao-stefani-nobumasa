@@ -100,17 +100,8 @@
 
   /* PAINEL */
   .painel-sec{background:linear-gradient(180deg,var(--areia) 0%,#e9f3ee 100%)}
-  .moldura{margin-top:36px;background:#fff;border-radius:16px;border:1px solid var(--borda);box-shadow:0 40px 80px -50px rgba(11,74,58,.6);overflow:hidden}
-  .moldura .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--borda);background:#fbf9f4;font-size:13.5px}
-  .moldura .topo span{color:var(--suave)}
-  .moldura .topo a{font-weight:600}
-  .moldura{scroll-margin-top:76px}
-  .tela{position:relative;width:100%;height:calc(100vh - 140px);height:calc(100svh - 140px);min-height:480px;max-height:1000px;background:#f3efe6}
-  .tela iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .dicas{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:28px}
-  .dica{display:flex;gap:14px;align-items:flex-start;font-size:14.5px;color:var(--suave)}
-  .dica b{display:block;color:var(--floresta);font-size:15px;margin-bottom:2px}
-  .dica svg{flex:none;width:22px;height:22px;color:var(--verde);margin-top:1px}
+  #painel-app{margin-top:32px;min-height:640px}
+  .painel-externo{margin-top:28px;font-size:14.5px;color:var(--suave)}
 
   /* METODO */
   .metodo{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;margin-top:40px}
@@ -162,9 +153,8 @@
     .num:nth-child(even){border-left:1px solid var(--borda)}
     .num:first-child{grid-column:span 2;border-top:0}
     .voz,.metodo{grid-template-columns:1fr}
-    .dicas,.creditos{grid-template-columns:1fr;gap:20px}
+    .creditos{grid-template-columns:1fr;gap:20px}
     nav ul{display:none}
-    .tela{height:calc(100svh - 120px)}
   }
   @media (max-width:700px){
     .secoes{columns:1}
@@ -205,7 +195,7 @@
     <h1>As Vozes dos Estudantes</h1>
     <p class="lead">Políticas de permanência estudantil na Amazônia interiorizada vistas por quem as vive: bolsistas, não bolsistas, egressos e evadidos da UFRA, campus Tomé-Açu.</p>
     <div class="acoes">
-      <a class="btn" href="#painel-tela">Explorar o painel</a>
+      <a class="btn" href="#painel">Explorar o painel</a>
       <a class="link-claro" href="#pesquisa">Sobre a pesquisa</a>
     </div>
     <div class="meta">
@@ -269,28 +259,11 @@
 <section id="painel" class="painel-sec">
   <div class="wrap">
     <h2>Explore os dados</h2>
-    <p class="intro">Use os filtros de curso, turno, renda e PNAES para comparar grupos. As páginas do painel ficam no menu lateral.</p>
+    <p class="intro">Filtre por curso, turno, renda e PNAES para comparar grupos. As abas seguem as seções do questionário.</p>
 
-    <div class="moldura revelar" id="painel-tela">
-      <div class="topo">
-        <span>Permanência estudantil e PNAES na UFRA Tomé-Açu</span>
-        <a href="https://lookerstudio.google.com/reporting/72a9f9d2-124d-4750-a26b-23561b958013" target="_blank" rel="noopener">Abrir em outra aba</a>
-      </div>
-      <div class="tela">
-        <iframe
-          src="https://lookerstudio.google.com/embed/reporting/72a9f9d2-124d-4750-a26b-23561b958013/page/FtDFG"
-          title="Painel: Permanência estudantil e PNAES na UFRA, campus Tomé-Açu"
-          loading="lazy"
-          allowfullscreen
-          sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
-      </div>
-    </div>
-
-    <div class="dicas">
-      <div class="dica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg><div><b>Filtre e compare</b>Os filtros valem para a página aberta e recalculam todos os percentuais.</div></div>
-      <div class="dica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><div><b>Leia com cautela</b>Grupos com menos de 10 respostas podem variar muito com poucos casos.</div></div>
-      <div class="dica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg><div><b>Percentuais válidos</b>Cada percentual considera quem respondeu àquela pergunta.</div></div>
-    </div>
+    <div id="painel-app"></div>
+    <noscript><p class="painel-externo">O painel precisa de JavaScript. Veja os dados no <a href="https://lookerstudio.google.com/reporting/72a9f9d2-124d-4750-a26b-23561b958013" target="_blank" rel="noopener">Looker Studio</a>.</p></noscript>
+    <p class="painel-externo">Prefere o painel original? <a href="https://lookerstudio.google.com/reporting/72a9f9d2-124d-4750-a26b-23561b958013" target="_blank" rel="noopener">Ver no Looker Studio</a>.</p>
   </div>
 </section>
 
@@ -374,31 +347,6 @@
       });
     });
 
-    // Painel do Looker Studio: ao trocar de pagina, o relatorio manda a pagina
-    // rolar ate o topo dele. Enquanto o foco esta no painel e a pessoa nao
-    // rolou a propria pagina, um salto brusco e desfeito.
-    var painel = document.querySelector('.tela iframe');
-    if (painel){
-      var posicao = window.scrollY, ultimaAcao = 0;
-      ['wheel','touchstart','touchmove','keydown','mousedown'].forEach(function(tipo){
-        window.addEventListener(tipo, function(){ ultimaAcao = Date.now(); }, {passive:true});
-      });
-      window.addEventListener('blur', function(){
-        // Clique dentro do painel: guarda a posicao atual
-        setTimeout(function(){ if (document.activeElement === painel) posicao = window.scrollY; }, 0);
-      });
-      window.addEventListener('scroll', function(){
-        var agora = window.scrollY;
-        var noPainel = document.activeElement === painel;
-        var acaoRecente = Date.now() - ultimaAcao < 700;
-        if (noPainel && !acaoRecente && Math.abs(agora - posicao) > 140){
-          window.scrollTo(0, posicao);
-          return;
-        }
-        posicao = agora;
-      }, {passive:true});
-    }
-
     // Revelar blocos ao rolar
     var els = document.querySelectorAll('.revelar');
     if (calmo || !('IntersectionObserver' in window)){ els.forEach(function(e){ e.classList.add('visivel'); }); return; }
@@ -408,5 +356,6 @@
     els.forEach(function(e){ io.observe(e); });
   })();
 </script>
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

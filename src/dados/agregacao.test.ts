@@ -39,7 +39,6 @@ const fx: Dados = {
     },
   },
   afirmacoes: [{ id: 's7_abandonar', rotulo: 'S7 · Já pensei em abandonar o curso' }],
-  abertas: [],
 };
 
 describe('indicesDoRecorte', () => {

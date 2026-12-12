@@ -3,7 +3,7 @@ import {
   calcularAfirmacoes, calcularIndicadores, calcularTaxa, indicesDoRecorte,
   LIMITE_PEQUENO, selecaoVazia, somarContagem, tamanhoRecorte,
 } from '../dados/agregacao';
-import type { Dados, Dimensao, Selecao } from '../dados/tipos';
+import type { Dados, Dimensao, PerguntaAberta, Selecao } from '../dados/tipos';
 import { abas, type Grafico } from './abas';
 import Abertas from './Abertas';
 import Filtros from './filtros/Filtros';
@@ -38,8 +38,18 @@ export default function Painel({ dados }: { dados: Dados }) {
   const [abaId, setAbaId] = useState(inicial.aba);
   const celular = usaCelular();
   const refsAbas = useRef<(HTMLButtonElement | null)[]>([]);
+  const [abertas, setAbertas] = useState<PerguntaAberta[] | null>(null);
+  const [erroAbertas, setErroAbertas] = useState(false);
 
   useEffect(() => escreverUrl(selecao, abaId), [selecao, abaId]);
+
+  // As respostas abertas pesam mais que o resto: só são baixadas quando a aba é aberta.
+  useEffect(() => {
+    if (abaId !== 'abertas' || abertas) return;
+    import('../dados/abertas.json')
+      .then((m) => setAbertas(m.default as PerguntaAberta[]))
+      .catch(() => setErroAbertas(true));
+  }, [abaId, abertas]);
 
   const idx = useMemo(() => indicesDoRecorte(dados, selecao), [dados, selecao]);
   const n = tamanhoRecorte(dados, idx);
@@ -103,7 +113,9 @@ export default function Painel({ dados }: { dados: Dados }) {
 
       <div id="pn-conteudo" role="tabpanel" aria-labelledby={`aba-${abaId}`} className="pn-conteudo">
         {!comFiltros ? (
-          <Abertas abertas={dados.abertas} />
+          abertas ? <Abertas abertas={abertas} />
+            : erroAbertas ? <p className="pn-aviso" role="alert">Não foi possível carregar as respostas abertas. Recarregue a página.</p>
+            : <p className="pn-aviso" role="status">Carregando as respostas…</p>
         ) : n === 0 ? (
           <p className="pn-aviso" role="status">Nenhum participante neste recorte. Remova algum filtro.</p>
         ) : n < LIMITE_PEQUENO ? (

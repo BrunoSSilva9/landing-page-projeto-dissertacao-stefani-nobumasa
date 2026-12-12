@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import GraficoAfirmacoes from './GraficoAfirmacoes';
 import GraficoBarras from './GraficoBarras';
 import Indicadores from './Indicadores';
+import TabelaAcessivel from './TabelaAcessivel';
 
 describe('GraficoBarras', () => {
   it('tabela acessível tem os mesmos números', () => {
@@ -32,6 +33,16 @@ describe('GraficoBarras', () => {
   it('título é um cabeçalho', () => {
     render(<GraficoBarras titulo="Participantes por curso" formato="numero" itens={[{ rotulo: 'X', valor: 1 }]} />);
     expect(screen.getByRole('heading', { name: 'Participantes por curso' })).toBeInTheDocument();
+  });
+});
+
+describe('TabelaAcessivel', () => {
+  it('o recorte de "visualmente oculto" fica num envoltório, não na própria tabela', () => {
+    // Num <table> o clip/overflow não contém o conteúdo: os rótulos longos alargam a página
+    // e criam rolagem horizontal no celular. O envoltório (div) é quem recorta.
+    render(<TabelaAcessivel titulo="t" colunas={['a', 'b']} linhas={[['x', 1]]} />);
+    expect(screen.getByRole('table').parentElement).toHaveClass('pn-sr');
+    expect(screen.getByRole('table')).not.toHaveClass('pn-sr');
   });
 });
 

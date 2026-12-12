@@ -1,5 +1,8 @@
 export type Dimensao = 'curso' | 'turno' | 'renda' | 'pnaes';
 
+/** Respostas abertas: ficam em abertas.json, carregado só quando a aba é aberta. */
+export type PerguntaAberta = { id: string; pergunta: string; respostas: { texto: string; n: number }[] };
+
 export type Dados = {
   /** rótulos das opções de cada filtro, em ordem */
   dimensoes: Record<Dimensao, string[]>;
@@ -30,7 +33,6 @@ export type Dados = {
   >;
   /** ordem do gráfico de afirmações; contagens[id] tem as 4 categorias */
   afirmacoes: { id: string; rotulo: string }[];
-  abertas: { id: string; pergunta: string; respostas: { texto: string; n: number }[] }[];
 };
 
 /** vazio = todas as opções */

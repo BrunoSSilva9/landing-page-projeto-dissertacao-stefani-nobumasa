@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { Dados } from '../dados/tipos';
+import type { PerguntaAberta } from '../dados/tipos';
 
 const PASSO = 30;
 
@@ -8,7 +8,7 @@ export function normalizarBusca(s: string): string {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
-export default function Abertas({ abertas }: { abertas: Dados['abertas'] }) {
+export default function Abertas({ abertas }: { abertas: PerguntaAberta[] }) {
   const [id, setId] = useState(abertas[0].id);
   const [busca, setBusca] = useState('');
   const [mostradas, setMostradas] = useState(PASSO);

@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gerar_dados import conferir, ler_xlsx, montar, normalizar  # noqa: E402
+from gerar_dados import conferir, dividir, ler_xlsx, montar, normalizar  # noqa: E402
 
 PLANILHA = 'C:/Slides/PLANILHA DE RESPOSTAS DOS QUESTIONÁRIOS.xlsx'
 ALVOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alvos_looker.json')
@@ -28,6 +28,16 @@ class TestNormalizar(unittest.TestCase):
     def test_afirmacao(self):
         self.assertEqual(normalizar('s7_abandonar', 'Concordo totalmente'), 'Concorda')
         self.assertEqual(normalizar('s7_abandonar', None), 'Não informado')
+
+
+class TestDividir(unittest.TestCase):
+    def test_abertas_saem_do_painel_principal(self):
+        painel = {'populacao': [1], 'abertas': [{'id': 'Q18', 'pergunta': 'p', 'respostas': []}]}
+        principal, abertas = dividir(painel)
+        self.assertNotIn('abertas', principal)
+        self.assertEqual(principal['populacao'], [1])
+        self.assertEqual(abertas, [{'id': 'Q18', 'pergunta': 'p', 'respostas': []}])
+        self.assertIn('abertas', painel)  # não altera o original
 
 
 class TestPlanilhaReal(unittest.TestCase):

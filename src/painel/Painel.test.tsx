@@ -6,7 +6,9 @@ import type { Dados } from '../dados/tipos';
 import real from '../dados/painel.json';
 import Painel from './Painel';
 
-const dados = real as unknown as Dados;
+// o painel principal não traz as respostas abertas: elas são carregadas ao abrir a aba
+const { abertas: _abertas, ...semAbertas } = real as unknown as Dados & { abertas: unknown };
+const dados = semAbertas as unknown as Dados;
 
 beforeEach(() => history.replaceState(null, '', '/'));
 
@@ -59,7 +61,7 @@ describe('abas', () => {
   it('aba Respostas abertas esconde os filtros e mostra a busca', async () => {
     render(<Painel dados={dados} />);
     await userEvent.click(screen.getByRole('tab', { name: 'Respostas abertas' }));
-    expect(screen.getByRole('searchbox', { name: 'Buscar nas respostas' })).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox', { name: 'Buscar nas respostas' })).toBeInTheDocument();
     expect(screen.queryByText(/n = /)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Administração' })).not.toBeInTheDocument();
   });
