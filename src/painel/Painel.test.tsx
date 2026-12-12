@@ -89,6 +89,31 @@ describe('abas', () => {
   });
 });
 
+describe('porcentagem nas contagens', () => {
+  it('resposta única mostra porcentagem sobre o recorte e a contagem', async () => {
+    render(<Painel dados={dados} />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Socioeconômico' }));
+    expect(screen.getByText('61% (256)')).toBeInTheDocument(); // Parda: 256 de 417
+  });
+
+  it('várias respostas diz a base de quem respondeu', async () => {
+    render(<Painel dados={dados} />);
+    await userEvent.click(screen.getByRole('tab', { name: 'PNAES' }));
+    expect(screen.getByText('Cada pessoa pôde marcar mais de uma opção; porcentagens sobre as 133 que responderam.')).toBeInTheDocument();
+  });
+
+  it('base pequena no recorte mostra só a contagem', () => {
+    history.replaceState(null, '', '/?pnaes=N%C3%A3o&aba=pnaes');
+    render(<Painel dados={dados} />);
+    expect(screen.getByText('Menos de 10 pessoas responderam a esta pergunta neste recorte: só a contagem.')).toBeInTheDocument();
+  });
+
+  it('a nota do rodapé explica as duas bases', () => {
+    render(<Painel dados={dados} />);
+    expect(screen.getByText(/sobre quem respondeu quando cabe mais de uma opção/)).toBeInTheDocument();
+  });
+});
+
 describe('estado na URL', () => {
   it('lê filtro e aba da URL e ignora valores desconhecidos', () => {
     history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o&curso=Qualquer&aba=pnaes');

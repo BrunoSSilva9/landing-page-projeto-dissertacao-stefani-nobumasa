@@ -19,6 +19,8 @@ export type Dados = {
       multipla: boolean;
       /** valores[combinação][categoria] */
       valores: number[][];
+      /** só nas de várias respostas: pessoas que marcaram ao menos uma opção, por combinação */
+      base?: number[];
     }
   >;
   taxas: Record<

@@ -49,6 +49,29 @@ export function calcularTaxa(
   });
 }
 
+export type Distribuicao = {
+  itens: { rotulo: string; valor: number; pct: number | null }[];
+  /** quem conta no denominador: todos do recorte, ou quem respondeu nas de várias respostas */
+  base: number;
+  multipla: boolean;
+};
+
+/**
+ * Contagem com porcentagem. Resposta única: sobre todos do recorte (soma 100%).
+ * Várias respostas: sobre quem marcou ao menos uma opção (soma passa de 100%).
+ * Base abaixo de LIMITE_PEQUENO: só a contagem.
+ */
+export function distribuicao(d: Dados, id: string, idx: number[]): Distribuicao {
+  const c = d.contagens[id];
+  const base = c.base ? soma(idx.map((i) => c.base![i])) : tamanhoRecorte(d, idx);
+  const mostra = base >= LIMITE_PEQUENO;
+  return {
+    itens: somarContagem(d, id, idx).map(({ rotulo, valor }) => ({ rotulo, valor, pct: mostra ? pct(valor, base) : null })),
+    base,
+    multipla: c.multipla,
+  };
+}
+
 export type LinhaTaxa = { rotulo: string; num: number; den: number; pct: number | null; pequeno: boolean };
 export type ResumoTaxa = { media: number | null; maior: { rotulo: string; pct: number } | null };
 

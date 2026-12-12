@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import GraficoAfirmacoes from './GraficoAfirmacoes';
 import GraficoBarras from './GraficoBarras';
 import TabelaAcessivel from './TabelaAcessivel';
-import { textoLeitura } from './estilo';
+import { textoBase, textoLeitura } from './estilo';
 
 describe('GraficoBarras', () => {
   it('tabela acessível tem os mesmos números', () => {
@@ -72,6 +72,26 @@ describe('GraficoBarras: escala', () => {
   });
 });
 
+describe('GraficoBarras: contagem com porcentagem', () => {
+  it('mostra a porcentagem e a contagem entre parênteses', () => {
+    render(<GraficoBarras titulo="Cor" formato="numero" itens={[{ rotulo: 'Parda', valor: 256, pct: 61 }]} />);
+    expect(screen.getByText('61% (256)')).toBeInTheDocument();
+  });
+
+  it('tabela acessível ganha a coluna de porcentagem', () => {
+    render(<GraficoBarras titulo="Cor" formato="numero" itens={[{ rotulo: 'Parda', valor: 256, pct: 61 }]} />);
+    const tabela = screen.getByRole('table', { name: 'Cor' });
+    expect(tabela).toHaveTextContent('Pessoas');
+    expect(tabela).toHaveTextContent('Parda25661%');
+  });
+
+  it('sem porcentagem (base pequena) mostra só a contagem', () => {
+    render(<GraficoBarras titulo="t" formato="numero" itens={[{ rotulo: 'X', valor: 7, pct: null }]} />);
+    expect(screen.getAllByText('7').length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toContain('%');
+  });
+});
+
 describe('GraficoBarras: média e destaque', () => {
   const itens = [{ rotulo: 'A', valor: 63 }, { rotulo: 'B', valor: 41 }];
 
@@ -104,6 +124,25 @@ describe('GraficoBarras: média e destaque', () => {
   it('a leitura aparece logo abaixo da pergunta', () => {
     render(<GraficoBarras titulo="Quem já pensou em abandonar?" formato="percentual" itens={itens} leitura="Média do recorte: 49%." />);
     expect(screen.getByText('Média do recorte: 49%.')).toBeInTheDocument();
+  });
+});
+
+describe('textoBase', () => {
+  it('várias respostas: diz a base e que a soma passa de 100', () => {
+    expect(textoBase({ base: 396, multipla: true })).toBe(
+      'Cada pessoa pôde marcar mais de uma opção; porcentagens sobre as 396 que responderam.',
+    );
+  });
+  it('base pequena: avisa que mostra só a contagem', () => {
+    expect(textoBase({ base: 5, multipla: true })).toBe(
+      'Menos de 10 pessoas responderam a esta pergunta neste recorte: só a contagem.',
+    );
+  });
+  it('ninguém respondeu', () => {
+    expect(textoBase({ base: 0, multipla: true })).toBe('Ninguém respondeu a esta pergunta neste recorte.');
+  });
+  it('resposta única com base normal não precisa de frase', () => {
+    expect(textoBase({ base: 417, multipla: false })).toBe('');
   });
 });
 

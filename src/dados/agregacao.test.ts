@@ -4,6 +4,7 @@ import {
   calcularAfirmacoes,
   calcularIndicadores,
   calcularTaxa,
+  distribuicao,
   indicesDoRecorte,
   LIMITE_PEQUENO,
   resumirTaxa,
@@ -31,6 +32,8 @@ const fx: Dados = {
     renda: { categorias: ['Até R$ 1.621'], multipla: false, valores: [[5], [15], [10], [10]] },
     s7_abandonar: { categorias: AFIRM, multipla: false, valores: [[1, 0, 3, 1], [3, 1, 11, 0], [5, 2, 3, 0], [2, 0, 8, 0]] },
     s7_concluir: { categorias: AFIRM, multipla: false, valores: [[4, 0, 0, 1], [12, 3, 0, 0], [9, 1, 0, 0], [9, 1, 0, 0]] },
+    // várias respostas: quem marcou ao menos uma opção é a base
+    auxilios: { categorias: ['X', 'Y'], multipla: true, valores: [[3, 2], [4, 1], [6, 6], [0, 0]], base: [4, 4, 8, 0] },
   },
   taxas: {
     abandono_por_curso: {
@@ -80,6 +83,41 @@ describe('calcularTaxa', () => {
     const [a] = calcularTaxa(fx, 'abandono_por_curso', idx);
     expect(LIMITE_PEQUENO).toBe(10);
     expect(a).toMatchObject({ rotulo: 'A', num: 1, den: 4, pct: 25, pequeno: true });
+  });
+});
+
+describe('distribuicao', () => {
+  it('resposta única: porcentagem sobre todos do recorte', () => {
+    const r = distribuicao(fx, 'curso', [0, 1, 2, 3]);
+    expect(r.base).toBe(40);
+    expect(r.multipla).toBe(false);
+    expect(r.itens).toEqual([{ rotulo: 'A', valor: 20, pct: 50 }, { rotulo: 'B', valor: 20, pct: 50 }]);
+  });
+
+  it('várias respostas: porcentagem sobre quem marcou ao menos uma opção', () => {
+    const r = distribuicao(fx, 'auxilios', [0, 1, 2, 3]);
+    expect(r.base).toBe(16);
+    expect(r.multipla).toBe(true);
+    expect(r.itens.map((i) => i.pct)).toEqual([81, 56]); // 13/16, 9/16: soma passa de 100
+  });
+
+  it('base com menos de 10 pessoas mostra só a contagem', () => {
+    const r = distribuicao(fx, 'auxilios', [0, 1]); // base 8
+    expect(r.base).toBe(8);
+    expect(r.itens.map((i) => i.pct)).toEqual([null, null]);
+    expect(r.itens.map((i) => i.valor)).toEqual([7, 3]);
+  });
+
+  it('base zero não divide por zero', () => {
+    const r = distribuicao(fx, 'auxilios', [3]);
+    expect(r.base).toBe(0);
+    expect(r.itens.every((i) => i.pct === null)).toBe(true);
+  });
+
+  it('dados reais: auxílios do PNAES têm base 133', () => {
+    const todos = indicesDoRecorte(real_, selecaoVazia);
+    expect(distribuicao(real_, 'modalidades', todos).base).toBe(133);
+    expect(distribuicao(real_, 'cor', todos).itens.reduce((s, i) => s + i.valor, 0)).toBe(417);
   });
 });
 

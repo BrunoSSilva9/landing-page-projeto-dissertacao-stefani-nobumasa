@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   calcularAfirmacoes, calcularIndicadores, calcularTaxa, indicesDoRecorte,
-  LIMITE_PEQUENO, resumirTaxa, somarContagem, tamanhoRecorte,
+  distribuicao, LIMITE_PEQUENO, resumirTaxa, tamanhoRecorte,
 } from '../dados/agregacao';
 import type { Dados, Dimensao, PerguntaAberta, Selecao } from '../dados/tipos';
 import { abas, type Grafico } from './abas';
@@ -10,7 +10,7 @@ import Filtros from './filtros/Filtros';
 import ResumoRecorte from './filtros/ResumoRecorte';
 import GraficoAfirmacoes from './graficos/GraficoAfirmacoes';
 import GraficoBarras from './graficos/GraficoBarras';
-import { textoLeitura } from './graficos/estilo';
+import { textoBase, textoLeitura } from './graficos/estilo';
 import { descreverRecorte } from './leitura';
 import { usaCelular } from './usaCelular';
 import './painel.css';
@@ -76,8 +76,15 @@ export default function Painel({ dados }: { dados: Dados }) {
 
   const desenhar = (g: Grafico, i: number) => {
     switch (g.tipo) {
-      case 'contagem':
-        return <GraficoBarras key={g.id + i} titulo={g.titulo} formato="numero" itens={somarContagem(dados, g.id, idx)} />;
+      case 'contagem': {
+        const dist = distribuicao(dados, g.id, idx);
+        return (
+          <GraficoBarras
+            key={g.id + i} titulo={g.titulo} formato="numero"
+            itens={dist.itens} leitura={textoBase(dist) || undefined}
+          />
+        );
+      }
       case 'taxa': {
         const linhas = calcularTaxa(dados, g.id, idx);
         const resumo = resumirTaxa(linhas);
@@ -136,7 +143,10 @@ export default function Painel({ dados }: { dados: Dados }) {
         ) : (
           <>
             <div className="pn-grade">{aba.graficos.map(desenhar)}</div>
-            <p className="pn-nota">Percentuais calculados sobre as respostas válidas de cada pergunta. Amostra não probabilística.</p>
+            <p className="pn-nota">
+              Gráficos de contagem: % sobre todos do recorte, ou sobre quem respondeu quando cabe mais de uma opção.
+              Taxas e afirmações: % sobre as respostas válidas. Amostra não probabilística.
+            </p>
           </>
         )}
       </div>

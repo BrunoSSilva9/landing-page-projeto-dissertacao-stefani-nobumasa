@@ -2,7 +2,13 @@ import type { CSSProperties } from 'react';
 import { formatar } from './estilo';
 import TabelaAcessivel from './TabelaAcessivel';
 
-export type ItemBarra = { rotulo: string; valor: number | null; pequeno?: boolean };
+export type ItemBarra = {
+  rotulo: string;
+  valor: number | null;
+  pequeno?: boolean;
+  /** contagens: porcentagem sobre a base; null quando a base é pequena demais */
+  pct?: number | null;
+};
 type Props = {
   titulo: string;
   itens: ItemBarra[];
@@ -24,13 +30,16 @@ export default function GraficoBarras({ titulo, itens, formato, media = null, de
   const maximo = formato === 'percentual' ? 100 : Math.max(0, ...itens.map((i) => i.valor ?? 0));
   const temPequeno = itens.some((i) => i.pequeno);
   const fracao = (v: number) => (maximo > 0 ? v / maximo : 0);
+  const comPct = itens.some((i) => typeof i.pct === 'number');
+  const texto = (i: ItemBarra) =>
+    typeof i.pct === 'number' ? `${i.pct}% (${formatar(i.valor, formato)})` : formatar(i.valor, formato);
 
   return (
     <figure className="pn-grafico">
       <h3>{titulo}</h3>
       {leitura && <p className="pn-leitura">{leitura}</p>}
 
-      <ul className="pn-barras" aria-hidden="true">
+      <ul className="pn-barras" aria-hidden="true" style={comPct ? ({ '--reserva': '6.6rem' } as CSSProperties) : undefined}>
         {itens.map((i) => (
           <li key={i.rotulo}>
             <span className="pn-rotulo">{i.rotulo}</span>
@@ -39,7 +48,7 @@ export default function GraficoBarras({ titulo, itens, formato, media = null, de
                 className={'pn-barra' + (i.pequeno ? ' pequena' : '') + (i.rotulo === destaque ? ' destaque' : '')}
                 style={{ '--p': fracao(i.valor) } as CSSProperties}
               />}
-              <span className="pn-valor">{formatar(i.valor, formato)}</span>
+              <span className="pn-valor">{texto(i)}</span>
               {media !== null && i.valor !== null && <span className="pn-media" style={{ '--m': fracao(media) } as CSSProperties} />}
             </span>
           </li>
@@ -49,8 +58,12 @@ export default function GraficoBarras({ titulo, itens, formato, media = null, de
       {temPequeno && <p className="pn-nota-pequeno">Barras hachuradas: grupo com menos de 10 respostas, leia com cautela.</p>}
       <TabelaAcessivel
         titulo={titulo}
-        colunas={['Categoria', 'Valor']}
-        linhas={itens.map((i) => [i.rotulo, formatar(i.valor, formato) + (i.pequeno ? ' (n < 10)' : '')])}
+        colunas={comPct ? ['Categoria', 'Pessoas', '%'] : ['Categoria', 'Valor']}
+        linhas={itens.map((i) =>
+          comPct
+            ? [i.rotulo, formatar(i.valor, formato), typeof i.pct === 'number' ? `${i.pct}%` : '—']
+            : [i.rotulo, formatar(i.valor, formato) + (i.pequeno ? ' (n < 10)' : '')],
+        )}
       />
     </figure>
   );

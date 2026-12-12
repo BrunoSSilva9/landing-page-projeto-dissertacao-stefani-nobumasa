@@ -49,5 +49,24 @@ class TestPlanilhaReal(unittest.TestCase):
             self.assertEqual(conferir(painel, json.load(f)), [])
 
 
+class TestBaseMultipla(unittest.TestCase):
+    @unittest.skipUnless(os.path.exists(PLANILHA), 'planilha ausente')
+    def test_base_e_quem_marcou_ao_menos_uma_opcao(self):
+        painel = montar(ler_xlsx(PLANILHA))
+        esperado = {'ingresso_modalidades': 411, 'modalidades': 133, 'como_conheceu': 356, 'sustento': 396}
+        for cid, total in esperado.items():
+            c = painel['contagens'][cid]
+            self.assertEqual(sum(c['base']), total, cid)
+            self.assertEqual(len(c['base']), len(painel['combinacoes']), cid)
+            for b, pop, vals in zip(c['base'], painel['populacao'], c['valores']):
+                self.assertLessEqual(b, pop)                 # ninguém fora do recorte
+                self.assertGreaterEqual(b, max(vals, default=0))  # cada opção cabe na base
+
+    @unittest.skipUnless(os.path.exists(PLANILHA), 'planilha ausente')
+    def test_resposta_unica_nao_leva_base(self):
+        painel = montar(ler_xlsx(PLANILHA))
+        self.assertNotIn('base', painel['contagens']['curso'])
+
+
 if __name__ == '__main__':
     unittest.main()

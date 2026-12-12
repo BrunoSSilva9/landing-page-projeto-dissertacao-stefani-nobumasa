@@ -328,9 +328,14 @@ def montar(linhas):
     for cid, campo, multipla, ordem in CONTAGENS:
         por_combo = [collections.Counter() for _ in combos]
         total = collections.Counter()
+        # base de uma pergunta de várias respostas: quem marcou ao menos uma opção
+        base = [0] * len(combos)
         for p in pessoas:
             v = p[campo]
-            for cat in (v if isinstance(v, list) else ([v] if v else [])):
+            marcadas = v if isinstance(v, list) else ([v] if v else [])
+            if marcadas:
+                base[pos[p['_combo']]] += 1
+            for cat in marcadas:
                 por_combo[pos[p['_combo']]][cat] += 1
                 total[cat] += 1
         cats = list(ordem) if ordem else sorted(total, key=lambda c: (c.startswith('Outra'), -total[c], c))
@@ -338,6 +343,8 @@ def montar(linhas):
             'categorias': cats, 'multipla': multipla,
             'valores': [[c[cat] for cat in cats] for c in por_combo],
         }
+        if multipla:
+            contagens[cid]['base'] = base
 
     def taxa(grupo_fn, num_fn, den_fn, grupos=None):
         num = collections.defaultdict(collections.Counter)
