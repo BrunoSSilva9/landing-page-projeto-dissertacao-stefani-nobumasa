@@ -56,6 +56,14 @@ describe('abas', () => {
     expect(screen.getByRole('tab', { name: 'Perfil', selected: true })).toBeInTheDocument();
   });
 
+  it('aba Respostas abertas esconde os filtros e mostra a busca', async () => {
+    render(<Painel dados={dados} />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Respostas abertas' }));
+    expect(screen.getByRole('searchbox', { name: 'Buscar nas respostas' })).toBeInTheDocument();
+    expect(screen.queryByText(/n = /)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Administração' })).not.toBeInTheDocument();
+  });
+
   it('visão geral mostra os indicadores do Looker', () => {
     render(<Painel dados={dados} />);
     const ind = within(screen.getByRole('group', { name: 'Indicadores do recorte' }));

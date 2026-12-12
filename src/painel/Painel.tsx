@@ -5,6 +5,7 @@ import {
 } from '../dados/agregacao';
 import type { Dados, Dimensao, Selecao } from '../dados/tipos';
 import { abas, type Grafico } from './abas';
+import Abertas from './Abertas';
 import Filtros from './filtros/Filtros';
 import ResumoRecorte from './filtros/ResumoRecorte';
 import GraficoAfirmacoes from './graficos/GraficoAfirmacoes';
@@ -102,7 +103,7 @@ export default function Painel({ dados }: { dados: Dados }) {
 
       <div id="pn-conteudo" role="tabpanel" aria-labelledby={`aba-${abaId}`} className="pn-conteudo">
         {!comFiltros ? (
-          <p>Respostas abertas em breve.</p>
+          <Abertas abertas={dados.abertas} />
         ) : n === 0 ? (
           <p className="pn-aviso" role="status">Nenhum participante neste recorte. Remova algum filtro.</p>
         ) : n < LIMITE_PEQUENO ? (
