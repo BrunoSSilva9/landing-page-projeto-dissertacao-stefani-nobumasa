@@ -1,0 +1,39 @@
+{
+  "contagens": {
+    "curso": {"Administração": 95, "Ciências Biológicas": 88, "Ciências Contábeis": 85, "Letras – Língua Portuguesa": 78, "Engenharia Agrícola": 71},
+    "turno": {"Noturno": 255, "Integral": 161, "Não informado": 1},
+    "semestre": {"1º ao 4º semestre": 211, "5º semestre ou mais": 160, "Concluiu o curso": 46},
+    "moradia": {"Com os pais": 220, "Com cônjuge e/ou filhos": 81, "Sozinho(a)": 64, "Com amigos": 24, "Com outros familiares": 17, "Outra / não informado": 11},
+    "origem": {"Escola pública": 406, "Escola privada ou mista": 11},
+    "deslocamento": {"Entre 30 minutos e 1 hora": 199, "Menos de 30 minutos": 181, "Mais de 1 hora": 37},
+    "cor": {"Parda": 256, "Preta": 83, "Branca": 60, "Amarela ou indígena": 11, "Não informado": 7},
+    "renda": {"Até R$ 1.621": 212, "R$ 1.621 a R$ 3.300": 139, "Acima de R$ 3.300": 66},
+    "trabalho": {"Não trabalha": 216, "Trabalho formal": 117, "Trabalho informal": 48, "Autônomo(a)": 27, "Outra / não informado": 9},
+    "subsistencia": {"Apoio familiar": 159, "Trabalho próprio": 74, "Auxílios/bolsas": 57, "Apoio familiar + Auxílios/bolsas": 55, "Apoio familiar + Trabalho próprio": 26, "Outra / não informado": 21, "Apoio familiar + Trabalho próprio + Auxílios/bolsas": 14, "Trabalho próprio + Auxílios/bolsas": 11},
+    "ingresso_resumo": {"Cotas / ações afirmativas": 251, "Ampla concorrência": 157, "Outra / não informado": 9},
+    "ingresso_modalidades": {"Ampla concorrência": 161, "Cota racial": 119, "Cota escola pública": 114, "Cota renda/social": 51, "Cota indígena ou quilombola": 12, "Outra modalidade": 8},
+    "conhecimento": {"Não conhecia": 173, "Já tinha ouvido falar": 166, "Sim, conhecia bem": 78},
+    "modalidades": {"Alimentação": 102, "Transporte": 57, "Moradia": 33, "Auxílio financeiro/bolsa ou outros": 28},
+    "como_conheceu": {"Colegas de curso": 109, "Editais institucionais": 101, "Site/redes sociais da UFRA": 97, "Professores ou servidores": 38, "Coordenação/assistência estudantil": 20},
+    "sustento": {"Apoio familiar": 254, "Auxílios/bolsas": 137, "Trabalho próprio": 125}
+  },
+  "taxas": {
+    "abandono_por_curso": {"Ciências Biológicas": 63, "Letras – Língua Portuguesa": 51, "Administração": 44, "Ciências Contábeis": 42, "Engenharia Agrícola": 41},
+    "abandono_por_trabalho": {"Não trabalha": 54, "Trabalho formal": 41, "Trabalho informal": 48, "Autônomo(a)": 48, "Outra / não informado": 22},
+    "abandono_por_renda": {"Até R$ 1.621": 53, "R$ 1.621 a R$ 3.300": 45, "Acima de R$ 3.300": 42},
+    "abandono_por_pnaes": {"Não": 47, "Sim": 52},
+    "pnaes_por_renda": {"Até R$ 1.621": 45, "R$ 1.621 a R$ 3.300": 21, "Acima de R$ 3.300": 11},
+    "pnaes_por_conhecimento": {"Não conhecia": 20, "Já tinha ouvido falar": 24, "Sim, conhecia bem": 73}
+  },
+  "afirmacoes": {
+    "s4_confio": [317, 80, 20],
+    "s4_dificuldades": [242, 130, 45],
+    "s5_acolhido": [264, 129, 24],
+    "s5_valorizado": [192, 186, 39],
+    "s6_praticas": [335, 71, 11],
+    "s6_objetivos": [348, 57, 12],
+    "s7_abandonar": [202, 61, 153],
+    "s7_concluir": [376, 33, 7]
+  },
+  "indicadores": {"participantes": 417, "renda_ate_1621": 51, "pnaes": 32, "abandonar": 49, "concluir": 90}
+}
