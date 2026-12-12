@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import real from './painel.json';
+import {
+  calcularAfirmacoes,
+  calcularIndicadores,
+  calcularTaxa,
+  indicesDoRecorte,
+  LIMITE_PEQUENO,
+  selecaoVazia,
+  somarContagem,
+  tamanhoRecorte,
+} from './agregacao';
+import type { Dados } from './tipos';
+
+const real_ = real as unknown as Dados;
+const AFIRM = ['Concorda', 'Neutro', 'Discorda', 'Não informado'];
+
+// 2 cursos × (PNAES Sim/Não); combinações: A-Sim, A-Não, B-Sim, B-Não
+const fx: Dados = {
+  dimensoes: {
+    curso: ['A', 'B'],
+    turno: ['Noturno'],
+    renda: ['Até R$ 1.621'],
+    pnaes: ['Sim', 'Não'],
+  },
+  combinacoes: [[0, 0, 0, 0], [0, 0, 0, 1], [1, 0, 0, 0], [1, 0, 0, 1]],
+  populacao: [5, 15, 10, 10],
+  contagens: {
+    curso: { categorias: ['A', 'B'], multipla: false, valores: [[5, 0], [15, 0], [0, 10], [0, 10]] },
+    renda: { categorias: ['Até R$ 1.621'], multipla: false, valores: [[5], [15], [10], [10]] },
+    s7_abandonar: { categorias: AFIRM, multipla: false, valores: [[1, 0, 3, 1], [3, 1, 11, 0], [5, 2, 3, 0], [2, 0, 8, 0]] },
+    s7_concluir: { categorias: AFIRM, multipla: false, valores: [[4, 0, 0, 1], [12, 3, 0, 0], [9, 1, 0, 0], [9, 1, 0, 0]] },
+  },
+  taxas: {
+    abandono_por_curso: {
+      grupos: ['A', 'B'],
+      num: [[1, 0], [3, 0], [0, 5], [0, 2]],
+      den: [[4, 0], [15, 0], [0, 10], [0, 10]],
+    },
+  },
+  afirmacoes: [{ id: 's7_abandonar', rotulo: 'S7 · Já pensei em abandonar o curso' }],
+  abertas: [],
+};
+
+describe('indicesDoRecorte', () => {
+  it('seleção vazia e seleção com todas as opções dão o mesmo recorte', () => {
+    expect(indicesDoRecorte(fx, selecaoVazia)).toEqual(
+      indicesDoRecorte(fx, { ...selecaoVazia, curso: fx.dimensoes.curso }),
+    );
+  });
+
+  it('seleção múltipla soma as combinações das duas opções', () => {
+    const idx = indicesDoRecorte(fx, { ...selecaoVazia, curso: ['A', 'B'], pnaes: ['Sim'] });
+    expect(tamanhoRecorte(fx, idx)).toBe(15);
+  });
+});
+
+describe('recorte sem ninguém', () => {
+  it('taxa com pct null e indicadores null, sem divisão por zero', () => {
+    const idx = indicesDoRecorte(fx, { ...selecaoVazia, curso: ['Inexistente'] });
+    expect(tamanhoRecorte(fx, idx)).toBe(0);
+    expect(calcularTaxa(fx, 'abandono_por_curso', idx).every((t) => t.pct === null)).toBe(true);
+    expect(calcularIndicadores(fx, idx).abandonar).toBeNull();
+    expect(calcularIndicadores(fx, idx).participantes).toBe(0);
+  });
+});
+
+describe('somarContagem', () => {
+  it('categoria com zero continua presente e na mesma ordem', () => {
+    const idx = indicesDoRecorte(fx, { ...selecaoVazia, curso: ['A'] });
+    const itens = somarContagem(fx, 'curso', idx);
+    expect(itens.map((c) => c.rotulo)).toEqual(fx.contagens.curso.categorias);
+    expect(itens.map((c) => c.valor)).toEqual([20, 0]);
+  });
+});
+
+describe('calcularTaxa', () => {
+  it('marca grupo pequeno quando o denominador é menor que o limite', () => {
+    const idx = indicesDoRecorte(fx, { ...selecaoVazia, curso: ['A'], pnaes: ['Sim'] });
+    const [a] = calcularTaxa(fx, 'abandono_por_curso', idx);
+    expect(LIMITE_PEQUENO).toBe(10);
+    expect(a).toMatchObject({ rotulo: 'A', num: 1, den: 4, pct: 25, pequeno: true });
+  });
+});
+
+describe('calcularAfirmacoes', () => {
+  it('devolve as 4 categorias por afirmação, na ordem do JSON', () => {
+    const [af] = calcularAfirmacoes(fx, indicesDoRecorte(fx, selecaoVazia));
+    expect(af.rotulo).toBe('S7 · Já pensei em abandonar o curso');
+    expect(af.valores).toEqual({ Concorda: 11, Neutro: 3, Discorda: 25, 'Não informado': 1 });
+  });
+});
+
+describe('dados reais (painel.json)', () => {
+  const todos = indicesDoRecorte(real_, selecaoVazia);
+
+  it('indicadores do Looker: 417 · 51% · 32% · 49% · 90%', () => {
+    expect(calcularIndicadores(real_, todos)).toEqual({
+      participantes: 417, rendaAte1621: 51, pnaes: 32, abandonar: 49, concluir: 90,
+    });
+  });
+
+  it('Administração tem 95 pessoas', () => {
+    const idx = indicesDoRecorte(real_, { ...selecaoVazia, curso: ['Administração'] });
+    expect(tamanhoRecorte(real_, idx)).toBe(95);
+  });
+
+  it('abandono por curso: Ciências Biológicas 63%', () => {
+    const t = calcularTaxa(real_, 'abandono_por_curso', todos);
+    expect(t.find((x) => x.rotulo === 'Ciências Biológicas')!.pct).toBe(63);
+  });
+
+  it('afirmação S6 · objetivos: 348 concordam, 57 neutros, 12 discordam', () => {
+    const af = calcularAfirmacoes(real_, todos).find((a) => a.id === 's6_objetivos')!;
+    expect([af.valores.Concorda, af.valores.Neutro, af.valores.Discorda]).toEqual([348, 57, 12]);
+  });
+});
