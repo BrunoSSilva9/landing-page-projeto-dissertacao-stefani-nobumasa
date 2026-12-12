@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { indicesDoRecorte, selecaoVazia, tamanhoRecorte } from '../dados/agregacao';
@@ -132,6 +132,31 @@ describe('gráficos que o filtro já responde', () => {
     expect(screen.getByRole('heading', { name: porRenda })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: porConhecimento })).toBeInTheDocument();
     expect(screen.queryByText(/o filtro de PNAES já responde/)).not.toBeInTheDocument();
+  });
+});
+
+describe('abrir uma aba de fora do painel', () => {
+  const abrir = (aba: string) => act(() => { window.dispatchEvent(new CustomEvent('painel:aba', { detail: aba })); });
+
+  it('o evento painel:aba troca de aba e mantém o recorte', async () => {
+    history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o');
+    render(<Painel dados={dados} />);
+    abrir('pnaes');
+    expect(screen.getByRole('tab', { name: 'PNAES', selected: true })).toBeInTheDocument();
+    expect(screen.getByText(/Você está vendo 95 participantes/)).toBeInTheDocument();
+    expect(decodeURIComponent(window.location.search)).toContain('aba=pnaes');
+  });
+
+  it('aba desconhecida é ignorada', () => {
+    render(<Painel dados={dados} />);
+    abrir('nao-existe');
+    expect(screen.getByRole('tab', { name: 'Visão geral', selected: true })).toBeInTheDocument();
+  });
+
+  it('para de ouvir quando o painel desmonta', () => {
+    const { unmount } = render(<Painel dados={dados} />);
+    unmount();
+    expect(() => abrir('pnaes')).not.toThrow();
   });
 });
 

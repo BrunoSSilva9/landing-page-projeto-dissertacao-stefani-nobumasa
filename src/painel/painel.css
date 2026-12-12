@@ -1,5 +1,5 @@
 /* Painel próprio. Tudo com prefixo pn- para não colidir com o CSS da landing.
-   Dois raios só: 2px nas marcas de dado, 6px nos controles. O urucum marca duas coisas:
+   Dois raios só: 2px nas marcas de dado, 6px nos controles. O açaí marca duas coisas:
    "discorda" e a barra mais alta de uma taxa. */
 .pn-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
 .pn-painel{color:var(--texto);font-family:var(--sans)}
@@ -30,7 +30,7 @@
 
 /* ---- a frase do recorte: o elemento que fala ---- */
 .pn-frase{margin:28px 0 20px;max-width:36em}
-.pn-frase-quem,.pn-frase-numeros{font-family:var(--serif);font-variation-settings:"opsz" 36,"WONK" 0,"SOFT" 0;font-variant-numeric:lining-nums}
+.pn-frase-quem,.pn-frase-numeros{font-family:var(--serif);font-variant-numeric:lining-nums}
 .pn-frase-quem{font-size:clamp(22px,2.3vw,28px);font-weight:500;line-height:1.25;color:var(--floresta)}
 .pn-frase-numeros{font-size:clamp(17px,1.7vw,20px);font-weight:400;line-height:1.45;color:var(--texto);margin-top:8px}
 
@@ -53,14 +53,14 @@
 
 /* ---- gráficos de barras ---- */
 .pn-grafico{margin:0;min-width:0}
-.pn-grafico h3{font-family:var(--serif);font-variation-settings:"opsz" 24,"WONK" 0,"SOFT" 0;font-size:20px;font-weight:500;line-height:1.3;color:var(--floresta)}
+.pn-grafico h3{font-family:var(--serif);font-size:20px;font-weight:500;line-height:1.3;color:var(--floresta)}
 .pn-leitura{font-size:14px;line-height:1.45;color:var(--suave);margin-top:4px;max-width:40em}
 .pn-barras,.pn-legenda{margin-top:14px}
 .pn-barras{list-style:none;display:grid;gap:12px}
 .pn-rotulo{display:block;font-size:14px;line-height:1.35;color:var(--texto);margin-bottom:4px}
 .pn-trilha{position:relative;display:flex;align-items:center;gap:8px;min-height:22px}
 .pn-barra{display:block;width:calc((100% - var(--reserva,3.8rem)) * var(--p,0));height:18px;min-width:2px;border-radius:0 2px 2px 0;background:var(--verde-claro);transition:width .4s ease}
-.pn-barra.destaque{background:var(--urucum-escuro)}
+.pn-barra.destaque{background:var(--acai)}
 .pn-barra.pequena{background:repeating-linear-gradient(45deg,var(--verde-claro) 0 3px,var(--menta) 3px 6px)}
 .pn-valor{position:relative;z-index:1;padding:0 2px;background:var(--nevoa);font-size:13.5px;font-weight:600;color:var(--texto);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pn-media{position:absolute;top:-3px;bottom:-3px;left:calc((100% - var(--reserva,3.8rem)) * var(--m,0));width:2px;margin-left:-1px;background:var(--floresta)}
@@ -79,7 +79,7 @@
 .pn-linhas{list-style:none;display:grid;gap:14px}
 .pn-divergente{display:grid;grid-template-columns:2.6rem minmax(0,1fr) 2.6rem;align-items:center;gap:8px;max-width:620px}
 .pn-lado{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
-.pn-lado-discorda{text-align:right;color:var(--urucum-escuro)}
+.pn-lado-discorda{text-align:right;color:var(--acai)}
 .pn-lado-concorda{color:var(--verde)}
 .pn-escala{position:relative;display:flex;height:20px}
 .pn-escala::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--floresta)}
@@ -87,7 +87,7 @@
 .pn-segmento{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;overflow:hidden}
 .pn-c-concorda{background:var(--verde-claro)}
 .pn-c-neutro{background:var(--neutro);color:#14231d}
-.pn-c-discorda{background:var(--urucum-escuro)}
+.pn-c-discorda{background:var(--acai)}
 .pn-sem-respostas{display:block;font-size:13px;color:var(--suave);margin-top:3px}
 @media (min-width:900px){
   .pn-linhas li{display:grid;grid-template-columns:minmax(220px,300px) 1fr;align-items:center;column-gap:20px}
@@ -100,7 +100,7 @@
 .pn-abertas-controles{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px 20px;margin-bottom:12px}
 .pn-abertas-controles label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--floresta)}
 .pn-abertas-controles select,.pn-abertas-controles input{font:inherit;font-size:15px;font-weight:400;min-height:44px;padding:8px 12px;border:1px solid var(--borda);border-radius:6px;background:#fff;color:var(--texto);width:100%}
-.pn-pergunta-atual{font-family:var(--serif);font-variation-settings:"opsz" 24,"WONK" 0,"SOFT" 0;font-size:20px;line-height:1.35;color:var(--floresta);margin:18px 0 8px;max-width:36em}
+.pn-pergunta-atual{font-family:var(--serif);font-size:20px;line-height:1.35;color:var(--floresta);margin:18px 0 8px;max-width:36em}
 .pn-contagem{font-size:13.5px;color:var(--suave);margin-bottom:4px}
 .pn-lista-abertas{list-style:none;display:grid;gap:22px;margin-top:22px;max-width:44em}
 .pn-lista-abertas li{padding-left:16px;border-left:2px solid var(--verde-claro)}

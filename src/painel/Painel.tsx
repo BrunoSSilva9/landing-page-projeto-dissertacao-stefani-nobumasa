@@ -44,6 +44,16 @@ export default function Painel({ dados }: { dados: Dados }) {
 
   useEffect(() => escreverUrl(selecao, abaId), [selecao, abaId]);
 
+  // A landing abre uma aba de fora do painel (as sete dimensões do questionário) com este evento.
+  useEffect(() => {
+    const abrir = (ev: Event) => {
+      const aba = (ev as CustomEvent<string>).detail;
+      if (abas.some((a) => a.id === aba)) setAbaId(aba);
+    };
+    window.addEventListener('painel:aba', abrir);
+    return () => window.removeEventListener('painel:aba', abrir);
+  }, []);
+
   // As respostas abertas pesam mais que o resto: só são baixadas quando a aba é aberta.
   useEffect(() => {
     if (abaId !== 'abertas' || abertas) return;

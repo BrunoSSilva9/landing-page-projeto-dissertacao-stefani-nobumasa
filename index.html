@@ -8,169 +8,130 @@
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --floresta:#0b4a3a;
     --verde:#0F6E56;
     --verde-claro:#1D9E75;
     --menta:#d9efe6;
-    --urucum:#D85A30;
-    --urucum-escuro:#B5481F;
-    --acai:#4a1f3d;
+    --acai:#6A2A5C;
     --fundo:#ffffff;
     --nevoa:#EDF3EF;
     --trilho:#E2EAE5;
     --neutro:#B9C5BF;
-    --texto:#1f2a26;
-    --suave:#5b6b65;
     --borda:#D3DDD8;
-    --foco:#E7B35A;
-    --serif:"Fraunces",Georgia,"Times New Roman",serif;
-    --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --texto:#1f2a26;
+    --suave:#55645e;
+    --foco:#8A5200;        /* anel de foco nas áreas claras (6,4:1 sobre branco) */
+    --foco-claro:#E7B35A;  /* e nas áreas escuras (5,4:1 sobre o verde-floresta) */
+    --serif:"Newsreader",Georgia,"Times New Roman",serif;
+    --sans:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-padding-top:76px}
   body{font-family:var(--sans);color:var(--texto);background:var(--fundo);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:var(--verde)}
-  :focus-visible{outline:3px solid var(--foco);outline-offset:3px;border-radius:4px}
+  :focus-visible{outline:3px solid var(--foco);outline-offset:3px;border-radius:2px}
+  .hero :focus-visible,footer :focus-visible{outline-color:var(--foco-claro)}
   .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 
   /* NAV */
-  nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--borda)}
+  nav{position:sticky;top:0;z-index:20;background:var(--fundo);border-bottom:1px solid var(--borda)}
   nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-  .marca{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--floresta);text-decoration:none;white-space:nowrap}
-  .marca svg{width:26px;height:26px;flex:none}
+  .marca{font-family:var(--serif);font-weight:600;font-size:19px;color:var(--floresta);text-decoration:none;white-space:nowrap}
   nav ul{display:flex;gap:26px;list-style:none}
-  nav ul a{text-decoration:none;color:var(--suave);font-size:14px;font-weight:500}
+  nav ul a{text-decoration:none;color:var(--suave);font-size:15px;font-weight:500}
   nav ul a:hover{color:var(--verde)}
 
-  /* HERO */
-  .hero{position:relative;overflow:hidden;color:#fff;background:
-      radial-gradient(1200px 500px at 85% -10%,rgba(29,158,117,.55),transparent 60%),
-      radial-gradient(900px 500px at -10% 110%,rgba(216,90,48,.35),transparent 60%),
-      linear-gradient(160deg,#0b4a3a 0%,#0F6E56 55%,#0c5a47 100%)}
-  .hero .wrap{position:relative;z-index:2;padding:88px 24px 170px}
-  .contexto{font-size:15px;color:rgba(255,255,255,.78)}
-  .hero h1{font-family:var(--serif);font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1;font-weight:700;font-size:clamp(44px,7.4vw,98px);line-height:.98;letter-spacing:-.025em;margin:18px 0 22px;max-width:11ch}
-  .hero p.lead{font-size:clamp(17px,2vw,20px);max-width:40em;color:rgba(255,255,255,.88)}
-  .acoes{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:34px}
-  .btn{display:inline-block;padding:13px 24px;border-radius:999px;font-weight:600;font-size:15.5px;text-decoration:none;background:var(--urucum-escuro);color:#fff;box-shadow:0 8px 24px -10px rgba(181,72,31,.8);transition:background .2s}
-  .btn:hover{background:#9c3d19}
-  .link-claro{color:#fff;font-weight:500;font-size:15.5px;text-underline-offset:.25em;text-decoration-color:rgba(255,255,255,.5)}
+  /* HERO: verde chapado; a foto do campus e a fala de um estudante */
+  .hero{background:var(--floresta);color:#fff}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center;padding:72px 24px 80px}
+  .contexto{font-size:15px;color:rgba(255,255,255,.8)}
+  .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,5.4vw,68px);line-height:1.04;margin:14px 0 0;max-width:12ch}
+  .fala{margin-top:36px;max-width:30em}
+  .fala p{font-family:var(--serif);font-size:clamp(20px,2.1vw,25px);line-height:1.4;color:#fff}
+  .fala figcaption{margin-top:10px;font-size:14px;color:rgba(255,255,255,.75)}
+  .achado{margin-top:32px;max-width:34em}
+  .achado p{font-size:17px;line-height:1.55;color:rgba(255,255,255,.92)}
+  .achado small{display:block;margin-top:6px;font-size:13.5px;color:rgba(255,255,255,.72)}
+  .acoes{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:32px}
+  .btn{display:inline-block;padding:13px 22px;border-radius:6px;font-weight:600;font-size:16px;text-decoration:none;background:#fff;color:var(--floresta);transition:background .2s}
+  .btn:hover{background:var(--menta)}
+  .link-claro{color:#fff;font-weight:500;font-size:16px;text-underline-offset:.25em;text-decoration-color:rgba(255,255,255,.55)}
   .link-claro:hover{text-decoration-color:#fff}
-  .meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:40px;font-size:14px;color:rgba(255,255,255,.75)}
-  .meta b{color:#fff;font-weight:600}
-  .copas{position:absolute;left:0;right:0;bottom:0;z-index:1;width:100%;height:220px}
-  .rio{position:absolute;left:0;right:0;bottom:-2px;z-index:1;height:90px;width:100%}
-
-  /* NUMEROS: faixa unica */
-  .numeros{position:relative;z-index:3;margin-top:-92px}
-  .faixa{display:grid;grid-template-columns:1.15fr repeat(4,1fr);background:#fff;border:1px solid var(--borda);border-radius:20px;box-shadow:0 24px 48px -30px rgba(11,74,58,.5)}
-  .num{padding:26px 24px 24px;border-left:1px solid var(--borda)}
-  .num:first-child{border-left:0}
-  .num .v{font-family:var(--serif);font-variation-settings:"opsz" 144;font-size:46px;font-weight:700;line-height:1;color:var(--floresta);font-variant-numeric:tabular-nums}
-  .num .r{font-size:13.5px;color:var(--suave);margin-top:8px;line-height:1.45}
-  .num.destaque .v{color:var(--urucum-escuro)}
-  .barra{display:flex;height:6px;border-radius:6px;background:var(--trilho);margin-top:16px;overflow:hidden}
-  .barra span{display:block;height:100%;width:var(--w);background:var(--verde-claro)}
-  .barra span.b2{background:var(--floresta)}
-  .barra span.b3{background:var(--urucum)}
-  .num.destaque .barra span{background:var(--urucum)}
-  .nota-num{font-size:13px;color:var(--suave);margin-top:12px;padding-left:4px}
+  .foto{margin:0}
+  .foto img{display:block;width:100%;height:auto;aspect-ratio:720/470;object-fit:cover;border-radius:2px}
 
   section{padding:96px 0}
-  h2{font-family:var(--serif);font-variation-settings:"opsz" 144,"SOFT" 50;font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.015em;color:var(--floresta);margin-bottom:16px}
+  h2{font-family:var(--serif);font-weight:500;font-size:clamp(30px,3.8vw,44px);line-height:1.12;color:var(--floresta);margin-bottom:16px}
   .intro{max-width:40em;color:var(--suave);font-size:18px}
 
-  /* OBJETIVO */
-  .voz{background:var(--floresta);color:#fff;border-radius:28px;padding:56px;display:grid;grid-template-columns:1fr 1.4fr;gap:48px;align-items:center}
-  .voz h2{color:#fff;font-size:clamp(26px,3vw,34px);line-height:1.15;margin:0}
-  .voz p{color:rgba(255,255,255,.86)}
-  .voz .obj{font-size:19px;line-height:1.6}
-  .voz .titulo{margin-top:16px;font-size:15px;color:rgba(255,255,255,.7)}
+  /* PESQUISA */
+  .pesquisa{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:start}
+  .pesquisa h2{margin:0;max-width:16em}
+  .pesquisa .obj{font-size:19px;line-height:1.6;max-width:36em}
+  .pesquisa .titulo{margin-top:18px;font-size:15px;color:var(--suave);max-width:40em}
 
-  /* QUESTIONARIO */
-  .secoes{list-style:none;columns:2;column-gap:56px;margin-top:44px;counter-reset:s}
-  .secoes li{break-inside:avoid;display:grid;grid-template-columns:52px 1fr;gap:4px 16px;padding:20px 0;border-top:1px solid var(--borda)}
-  .secoes li::before{counter-increment:s;content:counter(s);grid-row:span 2;font-family:var(--serif);font-variation-settings:"opsz" 144,"SOFT" 100;font-weight:700;font-size:38px;line-height:1;color:var(--verde)}
-  .secoes li:nth-child(3)::before,.secoes li:nth-child(7)::before{color:var(--urucum-escuro)}
-  .secoes h3{font-size:17px;color:var(--floresta);line-height:1.35}
-  .secoes p{font-size:15px;color:var(--suave)}
-  .abertas{margin-top:28px;max-width:44em;font-size:15.5px;color:var(--suave);padding-left:68px}
+  /* QUESTIONARIO: cada dimensao abre a aba correspondente do painel */
+  .secoes{list-style:none;columns:2;column-gap:56px;margin-top:40px}
+  .secoes li{break-inside:avoid;border-top:1px solid var(--borda)}
+  .secoes a{display:grid;grid-template-columns:28px 1fr;gap:2px 12px;padding:18px 0;text-decoration:none;color:inherit}
+  .secoes .n{grid-row:span 2;font-size:15px;font-weight:600;color:var(--suave);font-variant-numeric:lining-nums tabular-nums;padding-top:2px}
+  .secoes h3{font-size:18px;line-height:1.35;color:var(--verde);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.2em;transition:text-decoration-color .2s}
+  .secoes a:hover h3{text-decoration-color:currentColor}
+  .secoes p{font-size:15.5px;color:var(--suave)}
+  .abertas{margin-top:28px;max-width:44em;font-size:16px;color:var(--suave)}
   .abertas b{color:var(--floresta)}
 
   /* PAINEL */
   .painel-sec{background:var(--nevoa)}
   #painel-app{margin-top:32px;min-height:640px}
-  .painel-externo{margin-top:28px;font-size:14.5px;color:var(--suave)}
+  .painel-externo{margin-top:28px;font-size:15px;color:var(--suave)}
 
   /* METODO */
   .metodo{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;margin-top:40px}
-  .metodo h3{font-size:17px;color:var(--floresta);margin-bottom:8px}
-  .metodo p{color:var(--suave);font-size:15.5px}
-  .amostra{display:flex;gap:40px;margin:24px 0 20px}
-  .amostra b{display:block;font-family:var(--serif);font-variation-settings:"opsz" 144;font-size:44px;color:var(--floresta);line-height:1}
-  .amostra small{font-size:13.5px;color:var(--suave)}
-  .amostra div:nth-child(3) b{color:var(--urucum-escuro)}
-  .aviso{background:#fff;border:1px solid var(--borda);border-left:5px solid var(--urucum);border-radius:12px;padding:24px 26px;margin-bottom:32px}
-  .etica dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14.5px;margin-top:14px}
+  .metodo h3{font-size:18px;color:var(--floresta);margin-bottom:8px}
+  .metodo p{color:var(--suave);font-size:16px}
+  .amostra{font-family:var(--serif);font-size:23px;line-height:1.35;color:var(--floresta);margin:20px 0}
+  .aviso{border-top:1px solid var(--borda);padding-top:20px;margin-bottom:32px}
+  .etica dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px;margin-top:14px}
   .etica dt{color:var(--suave)}
   .etica dd{font-weight:600;color:var(--floresta)}
 
   /* CREDITOS */
   .creditos{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:72px;padding-top:32px;border-top:1px solid var(--borda)}
-  .creditos .papel{font-size:13.5px;color:var(--suave)}
-  .creditos .nome{font-family:var(--serif);font-variation-settings:"opsz" 72;font-weight:600;font-size:21px;color:var(--floresta);margin:4px 0 6px;line-height:1.25}
-  .creditos p{font-size:14.5px;color:var(--suave)}
+  .creditos .nome{font-family:var(--serif);font-weight:600;font-size:21px;color:var(--floresta);line-height:1.25}
+  .creditos .papel{font-size:14.5px;color:var(--suave);margin:2px 0 8px}
+  .creditos p{font-size:15px;color:var(--suave)}
 
-  footer{background:var(--floresta);color:rgba(255,255,255,.78);padding:40px 0;font-size:14px}
+  footer{background:var(--floresta);color:rgba(255,255,255,.82);padding:40px 0;font-size:14.5px}
   footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
   footer a{color:#fff}
-  footer .autoria{flex-basis:100%;padding-top:20px;border-top:1px solid rgba(255,255,255,.15);font-size:13px;color:rgba(255,255,255,.65)}
+  footer .autoria{flex-basis:100%;padding-top:20px;border-top:1px solid rgba(255,255,255,.18);font-size:13.5px;color:rgba(255,255,255,.72)}
 
   /* Revelar ao rolar (so esconde quando o script esta ativo) */
   .js .revelar{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
   .js .revelar.visivel{opacity:1;transform:none}
 
-  /* Sequencia de abertura: copas, depois numeros */
-  .js .copas path{opacity:0;transform:translateY(40px)}
-  .js .faixa{opacity:0;transform:translateY(16px)}
-  .js .barra span{width:0}
-  .carregado .copas path{opacity:1;transform:none;transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
-  .carregado .copas path:nth-child(2){transition-delay:.15s}
-  .carregado .faixa{opacity:1;transform:none;transition:opacity .6s ease .35s,transform .6s ease .35s}
-  .carregado .barra span{width:var(--w);transition:width .9s cubic-bezier(.3,.7,.2,1) .7s}
-
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .js .revelar,.js .copas path,.js .faixa{opacity:1;transform:none;transition:none}
-    .js .barra span{width:var(--w);transition:none}
+    .js .revelar{opacity:1;transform:none;transition:none}
   }
-  @media print{.js .revelar,.js .faixa,.js .copas path{opacity:1;transform:none}.js .barra span{width:var(--w)}}
+  @media print{.js .revelar{opacity:1;transform:none}}
 
   @media (max-width:980px){
-    .faixa{grid-template-columns:repeat(2,1fr)}
-    .num{border-left:0;border-top:1px solid var(--borda)}
-    .num:nth-child(even){border-left:1px solid var(--borda)}
-    .num:first-child{grid-column:span 2;border-top:0}
-    .voz,.metodo{grid-template-columns:1fr}
-    .creditos{grid-template-columns:1fr;gap:20px}
+    .hero .wrap{grid-template-columns:1fr;gap:40px}
+    .pesquisa,.metodo{grid-template-columns:1fr;gap:28px}
+    .creditos{grid-template-columns:1fr;gap:24px}
     nav ul{display:none}
   }
   @media (max-width:700px){
     .secoes{columns:1}
-    .abertas{padding-left:0}
   }
   @media (max-width:560px){
-    .hero .wrap{padding:56px 20px 150px}
-    .copas{height:120px}
-    .rio{height:56px}
-    .voz{padding:34px 26px}
+    .hero .wrap{padding:48px 20px 56px}
     section{padding:72px 0}
-    .amostra{gap:28px}
-    .num{padding:20px 18px}
-    .num .v{font-size:38px}
   }
 </style>
 </head>
@@ -178,10 +139,7 @@
 
 <nav>
   <div class="wrap">
-    <a class="marca" href="#topo">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c6 5 9 10 9 15a9 9 0 0 1-18 0c0-5 3-10 9-15z" fill="#1D9E75"/><path d="M16 9v20M16 17l-5-4M16 21l5-4" stroke="#0b4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
-      As Vozes dos Estudantes
-    </a>
+    <a class="marca" href="#topo">As Vozes dos Estudantes</a>
     <ul>
       <li><a href="#pesquisa">A pesquisa</a></li>
       <li><a href="#secoes">Questionário</a></li>
@@ -193,45 +151,31 @@
 
 <header class="hero" id="topo">
   <div class="wrap">
-    <p class="contexto">Dissertação do PROFIAP na UFRA, campus Tomé-Açu</p>
-    <h1>As Vozes dos Estudantes</h1>
-    <p class="lead">Políticas de permanência estudantil na Amazônia interiorizada vistas por quem as vive: bolsistas, não bolsistas, egressos e evadidos da UFRA, campus Tomé-Açu.</p>
-    <div class="acoes">
-      <a class="btn" href="#painel">Explorar o painel</a>
-      <a class="link-claro" href="#pesquisa">Sobre a pesquisa</a>
+    <div>
+      <p class="contexto">Dissertação do PROFIAP na UFRA, campus Tomé-Açu</p>
+      <h1>As Vozes dos Estudantes</h1>
+      <figure class="fala revelar">
+        <blockquote><p>A distância, pois como eu moro em outro município é um pouco difícil ir e voltar todos os dias.</p></blockquote>
+        <figcaption>Estudante, resposta aberta do questionário</figcaption>
+      </figure>
+      <div class="achado revelar">
+        <p>417 estudantes responderam entre 22/06 e 03/11/2026. 49% já pensaram em abandonar o curso; 90% pretendem concluí-lo.</p>
+        <small>Percentuais sobre as respostas válidas de cada pergunta.</small>
+      </div>
+      <div class="acoes">
+        <a class="btn" href="#painel">Explorar o painel</a>
+        <a class="link-claro" href="#pesquisa">Sobre a pesquisa</a>
+      </div>
     </div>
-    <div class="meta">
-      <span><b>417</b> participantes</span>
-      <span>Coleta de <b>22/06 a 03/11/2026</b></span>
-      <span>Dados <b>anonimizados (LGPD)</b></span>
-    </div>
+    <figure class="foto revelar">
+      <img src="/campus.jpg" width="720" height="470" fetchpriority="high" alt="Vista aérea do campus da UFRA em Tomé-Açu: prédios entre a floresta e a estrada de acesso.">
+    </figure>
   </div>
-  <svg class="copas" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#0a3f32" opacity=".55" d="M0 150C40 120 80 110 120 125S200 80 240 90S320 135 360 120S440 60 480 70S560 120 600 110S680 55 720 65S800 115 840 105S920 60 960 70S1040 120 1080 110S1160 65 1200 75S1280 115 1320 105S1400 80 1440 95V220H0Z"/>
-    <path fill="#083a2e" opacity=".7" d="M0 180C50 165 90 170 130 155S210 165 250 160S330 135 370 140S450 165 490 158S570 132 610 138S690 162 730 156S810 130 850 136S930 160 970 154S1050 128 1090 134S1170 158 1210 152S1290 130 1330 136S1410 150 1440 148V220H0Z"/>
-  </svg>
-  <svg class="rio" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#ffffff" d="M0 60C180 20 360 20 540 50S920 90 1100 50S1360 20 1440 30V90H0Z"/>
-  </svg>
 </header>
-
-<div class="numeros">
-  <div class="wrap">
-    <div class="faixa">
-      <div class="num"><div class="v" data-alvo="417">417</div><div class="r">participantes: 368 com matrícula ativa, 47 egressos e 2 evadidos</div>
-        <div class="barra" role="img" aria-label="368 com matrícula ativa, 47 egressos, 2 evadidos"><span style="--w:88.2%"></span><span class="b2" style="--w:11.3%"></span><span class="b3" style="--w:.5%"></span></div></div>
-      <div class="num"><div class="v" data-alvo="51" data-sufixo="%">51%</div><div class="r">têm renda familiar de até R$ 1.621</div><div class="barra" aria-hidden="true"><span style="--w:51%"></span></div></div>
-      <div class="num"><div class="v" data-alvo="32" data-sufixo="%">32%</div><div class="r">recebem ou receberam auxílio do PNAES</div><div class="barra" aria-hidden="true"><span style="--w:32%"></span></div></div>
-      <div class="num destaque"><div class="v" data-alvo="49" data-sufixo="%">49%</div><div class="r">já pensaram em abandonar o curso</div><div class="barra" aria-hidden="true"><span style="--w:49%"></span></div></div>
-      <div class="num"><div class="v" data-alvo="90" data-sufixo="%">90%</div><div class="r">pretendem (ou pretendiam) concluir o curso</div><div class="barra" aria-hidden="true"><span style="--w:90%"></span></div></div>
-    </div>
-    <p class="nota-num">Percentuais calculados sobre as respostas válidas de cada pergunta.</p>
-  </div>
-</div>
 
 <section id="pesquisa">
   <div class="wrap">
-    <div class="voz revelar">
+    <div class="pesquisa revelar">
       <h2>Permanecer na universidade, no interior da Amazônia, depende de quê?</h2>
       <div>
         <p class="obj">A pesquisa analisa as políticas de permanência estudantil na Amazônia interiorizada na percepção dos estudantes bolsistas, não bolsistas, egressos e evadidos, tendo como unidade de análise a UFRA, campus Tomé-Açu.</p>
@@ -244,17 +188,17 @@
 <section id="secoes" style="padding-top:0">
   <div class="wrap">
     <h2>Sete dimensões da permanência</h2>
-    <p class="intro">O painel segue a mesma estrutura do questionário aplicado: do perfil de quem responde às percepções sobre pertencimento, currículo e a decisão de continuar.</p>
+    <p class="intro">O painel segue a mesma estrutura do questionário aplicado: do perfil de quem responde às percepções sobre pertencimento, currículo e a decisão de continuar. Escolha uma dimensão para abri-la no painel.</p>
     <ol class="secoes">
-      <li class="revelar"><h3>Perfil sociodemográfico e acadêmico</h3><p>Curso, turno, semestre, origem escolar, moradia e deslocamento.</p></li>
-      <li class="revelar"><h3>Perfil socioeconômico</h3><p>Cor/raça, forma de ingresso, trabalho, renda e meios de subsistência.</p></li>
-      <li class="revelar"><h3>Conhecimento e acesso ao PNAES</h3><p>Quem conhece, quem recebe, quais modalidades e como soube do programa.</p></li>
-      <li class="revelar"><h3>Autoeficácia acadêmica</h3><p>Confiança para lidar com dificuldades e obter bom desempenho.</p></li>
-      <li class="revelar"><h3>Senso de pertencimento</h3><p>Sentir-se acolhido(a) e valorizado(a) na universidade.</p></li>
-      <li class="revelar"><h3>Relevância curricular</h3><p>Relação do curso com os objetivos e as práticas pedagógicas.</p></li>
-      <li class="revelar"><h3>Intenção de persistência</h3><p>Pensar em abandonar, decidir permanecer e o papel dos auxílios.</p></li>
+      <li class="revelar"><a href="?aba=perfil#painel" data-aba="perfil"><span class="n">1</span><h3>Perfil sociodemográfico e acadêmico</h3><p>Curso, turno, semestre, origem escolar, moradia e deslocamento.</p></a></li>
+      <li class="revelar"><a href="?aba=socio#painel" data-aba="socio"><span class="n">2</span><h3>Perfil socioeconômico</h3><p>Cor/raça, forma de ingresso, trabalho, renda e meios de subsistência.</p></a></li>
+      <li class="revelar"><a href="?aba=pnaes#painel" data-aba="pnaes"><span class="n">3</span><h3>Conhecimento e acesso ao PNAES</h3><p>Quem conhece, quem recebe, quais modalidades e como soube do programa.</p></a></li>
+      <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">4</span><h3>Autoeficácia acadêmica</h3><p>Confiança para lidar com dificuldades e obter bom desempenho.</p></a></li>
+      <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">5</span><h3>Senso de pertencimento</h3><p>Sentir-se acolhido(a) e valorizado(a) na universidade.</p></a></li>
+      <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">6</span><h3>Relevância curricular</h3><p>Relação do curso com os objetivos e as práticas pedagógicas.</p></a></li>
+      <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">7</span><h3>Intenção de persistência</h3><p>Pensar em abandonar, decidir permanecer e o papel dos auxílios.</p></a></li>
     </ol>
-    <p class="abertas revelar"><b>Respostas abertas.</b> O painel também reúne os relatos dos estudantes em texto livre, apresentados sem vínculo com o perfil de quem escreveu.</p>
+    <p class="abertas revelar"><b>Respostas abertas.</b> O painel também reúne os relatos dos estudantes em texto livre, apresentados sem vínculo com o perfil de quem escreveu. <a href="?aba=abertas#painel" data-aba="abertas">Ler os relatos</a>.</p>
   </div>
 </section>
 
@@ -276,11 +220,7 @@
       <div class="revelar">
         <h3>Coleta de dados</h3>
         <p>Questionário estruturado, com questões abertas e fechadas, aplicado entre 22 de junho e 3 de novembro de 2026.</p>
-        <div class="amostra">
-          <div><b>368</b><small>matrícula ativa</small></div>
-          <div><b>47</b><small>egressos</small></div>
-          <div><b>2</b><small>evadidos</small></div>
-        </div>
+        <p class="amostra">417 participantes: 368 com matrícula ativa, 47 egressos e 2 evadidos.</p>
         <p>Os percentuais correspondem às respostas válidas de cada questão, e os filtros permitem cruzar diferentes grupos e recortes.</p>
       </div>
       <div>
@@ -301,9 +241,9 @@
     </div>
 
     <div class="creditos">
-      <div class="revelar"><p class="papel">Autora</p><p class="nome">Stéfani Cristina Iijima Nobumasa</p><p><a href="mailto:fanynobumasa@gmail.com">fanynobumasa@gmail.com</a><br><a href="http://lattes.cnpq.br/6325454597592505" target="_blank" rel="noopener">Currículo Lattes</a></p></div>
-      <div class="revelar"><p class="papel">Orientadora</p><p class="nome">Prof.ª Dr.ª Jamille Carla Oliveira Araújo</p><p>Mestrado Profissional em Administração Pública</p></div>
-      <div class="revelar"><p class="papel">Programa</p><p class="nome">PROFIAP</p><p>Unidade de análise: UFRA, campus Tomé-Açu</p></div>
+      <div class="revelar"><p class="nome">Stéfani Cristina Iijima Nobumasa</p><p class="papel">Autora</p><p><a href="mailto:fanynobumasa@gmail.com">fanynobumasa@gmail.com</a><br><a href="http://lattes.cnpq.br/6325454597592505" target="_blank" rel="noopener">Currículo Lattes</a></p></div>
+      <div class="revelar"><p class="nome">Prof.ª Dr.ª Jamille Carla Oliveira Araújo</p><p class="papel">Orientadora</p><p>Mestrado Profissional em Administração Pública</p></div>
+      <div class="revelar"><p class="nome">PROFIAP</p><p class="papel">Programa</p><p>Unidade de análise: UFRA, campus Tomé-Açu</p></div>
     </div>
   </div>
 </section>
@@ -320,23 +260,6 @@
   (function(){
     var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Abertura: copas sobem, faixa de numeros entra, barras enchem e numeros contam
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ document.body.classList.add('carregado'); }); });
-    if (!calmo){
-      document.querySelectorAll('.num .v').forEach(function(el){
-        var alvo = +el.dataset.alvo, suf = el.dataset.sufixo || '';
-        el.textContent = '0' + suf;
-        setTimeout(function(){
-          var t0 = performance.now();
-          (function passo(t){
-            var x = Math.min(1, (t - t0) / 1000), e = 1 - Math.pow(1 - x, 3);
-            el.textContent = Math.round(alvo * e) + suf;
-            if (x < 1) requestAnimationFrame(passo);
-          })(t0);
-        }, 650);
-      });
-    }
-
     // Links internos com rolagem suave (feita aqui, e nao no CSS, para que
     // a rolagem disparada de dentro do painel seja instantanea e detectavel)
     document.querySelectorAll('a[href^="#"]').forEach(function(a){
@@ -346,6 +269,24 @@
         ev.preventDefault();
         alvo.scrollIntoView({behavior: calmo ? 'auto' : 'smooth', block: 'start'});
         history.replaceState(null, '', a.getAttribute('href'));
+      });
+    });
+
+    // Dimensoes do questionario: abrem a aba correspondente do painel, mantendo o recorte.
+    // O endereco e atualizado antes do evento, para o painel ainda nao montado ler a aba ao montar.
+    // Sem JavaScript, o link (?aba=...#painel) funciona como navegacao comum.
+    document.querySelectorAll('a[data-aba]').forEach(function(a){
+      a.addEventListener('click', function(ev){
+        var alvo = document.getElementById('painel');
+        if (!alvo) return;
+        ev.preventDefault();
+        var aba = a.getAttribute('data-aba');
+        var p = new URLSearchParams(location.search);
+        if (aba === 'geral') p.delete('aba'); else p.set('aba', aba);
+        var qs = p.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + '#painel');
+        window.dispatchEvent(new CustomEvent('painel:aba', {detail: aba}));
+        alvo.scrollIntoView({behavior: calmo ? 'auto' : 'smooth', block: 'start'});
       });
     });
 
