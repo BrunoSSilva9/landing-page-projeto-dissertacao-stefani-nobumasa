@@ -1,0 +1,47 @@
+/* Painel próprio. Tudo com prefixo pn- para não colidir com o CSS da landing. */
+.pn-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+
+.pn-grafico{margin:0;min-width:0}
+.pn-grafico h3{font-family:var(--sans);font-size:16px;font-weight:600;color:var(--floresta);line-height:1.35;margin-bottom:10px}
+.pn-nota-pequeno{font-size:12.5px;color:var(--suave);margin-top:6px}
+
+/* barras no celular: rótulo acima, barra abaixo */
+.pn-barras-celular{list-style:none;display:grid;gap:14px}
+.pn-barras-celular .pn-rotulo,.pn-linhas .pn-rotulo{display:block;font-size:14px;line-height:1.35;color:var(--texto);margin-bottom:4px}
+.pn-trilha{display:flex;align-items:center;gap:8px;min-height:22px}
+.pn-barra{display:block;height:22px;min-width:2px;border-radius:0 3px 3px 0;background:var(--verde-claro);transition:width .4s ease}
+.pn-barra.pequena{background:repeating-linear-gradient(45deg,var(--verde-claro) 0 3px,#cfe9df 3px 6px)}
+.pn-valor{font-size:14px;font-weight:600;color:var(--texto);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* afirmações: barras empilhadas a 100% */
+.pn-legenda{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:14px;font-size:13.5px;color:var(--suave)}
+.pn-legenda li{display:flex;align-items:center;gap:6px}
+.pn-amostra{width:12px;height:12px;border-radius:3px;display:inline-block}
+.pn-linhas{list-style:none;display:grid;gap:12px}
+.pn-empilhada{display:flex;height:28px;border-radius:4px;overflow:hidden}
+.pn-segmento{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;overflow:hidden}
+.pn-c-concorda{background:var(--verde-claro);color:#10201a}
+.pn-c-neutro{background:#cbbf9f;color:#10201a}
+.pn-c-discorda{background:var(--urucum-escuro);color:#fff}
+.pn-c-sem-resposta{background:#e3dccd;color:#10201a}
+.pn-sem-respostas{font-size:13.5px;color:var(--suave)}
+@media (min-width:900px){
+  .pn-linhas li{display:grid;grid-template-columns:minmax(220px,300px) 1fr;align-items:center;gap:16px}
+  .pn-linhas .pn-rotulo{margin:0}
+}
+
+/* indicadores */
+.pn-indicadores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#fff;border:1px solid var(--borda);border-radius:16px;overflow:hidden}
+.pn-indicador{padding:18px 18px 16px;border-left:1px solid var(--borda)}
+.pn-indicador:first-child{border-left:0}
+.pn-ind-valor{font-family:var(--serif);font-variation-settings:"opsz" 144;font-size:38px;font-weight:700;line-height:1;color:var(--floresta);font-variant-numeric:tabular-nums}
+.pn-indicador.destaque .pn-ind-valor{color:var(--urucum-escuro)}
+.pn-ind-rotulo{font-size:13.5px;line-height:1.4;color:var(--suave);margin-top:8px}
+@media (max-width:900px){
+  .pn-indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pn-indicador{border-left:0;border-top:1px solid var(--borda)}
+  .pn-indicador:nth-child(even){border-left:1px solid var(--borda)}
+  .pn-indicador:first-child{grid-column:span 2;border-top:0}
+}
+
+@media (prefers-reduced-motion:reduce){.pn-barra{transition:none}}
