@@ -20,6 +20,11 @@ translúcido com desfoque; logotipo de folha genérico; seis raios de borda; tex
 - Dois raios (2 px, 6 px); sem sombras; menu sólido; sem ícone de folha.
 - O reveal ao rolar permanece (exigência do autor).
 
+## Atribuição (pedido do autor, 12/12/2026)
+- Nome da autora no hero, logo abaixo do título: "por Stéfani Cristina Iijima Nobumasa".
+- Crédito da foto na legenda: "Foto: capa do perfil da UFRA no Instagram" (fotógrafo não identificado).
+- Fonte (Atkinson Hyperlegible Next) mantida por decisão do autor.
+
 ## Anotações
 - Foco: âmbar #E7B35A só sobre fundo escuro; #8A5200 (6,4:1) sobre fundo claro (o âmbar dava 1,9:1 no branco).
 - A Atkinson não tem zero alternativo: o zero sempre sai cortado por uma barra. Mantida por legibilidade.
