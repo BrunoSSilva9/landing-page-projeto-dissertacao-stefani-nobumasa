@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import GraficoAfirmacoes from './GraficoAfirmacoes';
 import GraficoBarras from './GraficoBarras';
 import Indicadores from './Indicadores';
@@ -36,6 +36,42 @@ describe('GraficoBarras', () => {
   });
 });
 
+function simularCelular(ativo: boolean) {
+  const original = window.matchMedia;
+  window.matchMedia = ((q: string) => ({
+    matches: ativo && q.includes('max-width'),
+    media: q,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as unknown as typeof window.matchMedia;
+  return () => { window.matchMedia = original; };
+}
+
+describe('GraficoBarras: escala', () => {
+  let restaurar = () => {};
+  afterEach(() => restaurar());
+
+  it('porcentagem é desenhada de 0 a 100, não até o maior valor', () => {
+    restaurar = simularCelular(true);
+    const { container } = render(
+      <GraficoBarras titulo="t" formato="percentual" itens={[{ rotulo: 'A', valor: 60 }, { rotulo: 'B', valor: 30 }]} />,
+    );
+    const barras = container.querySelectorAll<HTMLElement>('.pn-barra');
+    expect(barras[0].style.getPropertyValue('--p')).toBe('0.6');
+    expect(barras[1].style.getPropertyValue('--p')).toBe('0.3');
+  });
+
+  it('contagem continua proporcional ao maior valor', () => {
+    restaurar = simularCelular(true);
+    const { container } = render(
+      <GraficoBarras titulo="t" formato="numero" itens={[{ rotulo: 'A', valor: 200 }, { rotulo: 'B', valor: 100 }]} />,
+    );
+    const barras = container.querySelectorAll<HTMLElement>('.pn-barra');
+    expect(barras[0].style.getPropertyValue('--p')).toBe('1');
+    expect(barras[1].style.getPropertyValue('--p')).toBe('0.5');
+  });
+});
+
 describe('TabelaAcessivel', () => {
   it('o recorte de "visualmente oculto" fica num envoltório, não na própria tabela', () => {
     // Num <table> o clip/overflow não contém o conteúdo: os rótulos longos alargam a página
@@ -57,6 +93,29 @@ describe('GraficoAfirmacoes', () => {
     const tabela = screen.getByRole('table');
     expect(tabela).toHaveTextContent('S6 · Vejo relação do curso com meus objetivos');
     expect(tabela).toHaveTextContent('34857120');
+  });
+
+  it('segmentos mostram porcentagem das respostas válidas e a lacuna vira texto', () => {
+    render(
+      <GraficoAfirmacoes
+        itens={[{ id: 'a', rotulo: 'Afirmação A', valores: { Concorda: 300, Neutro: 60, Discorda: 40, 'Não informado': 17 } }]}
+      />,
+    );
+    expect(screen.getByText('75%')).toBeInTheDocument();
+    expect(screen.getByText('15%')).toBeInTheDocument();
+    expect(screen.getByText('10%')).toBeInTheDocument();
+    expect(screen.getByText('17 sem resposta')).toBeInTheDocument();
+    // a tabela acessível continua com as contagens das quatro categorias
+    expect(screen.getByRole('table')).toHaveTextContent('300604017');
+  });
+
+  it('só "Não informado" equivale a sem respostas', () => {
+    render(
+      <GraficoAfirmacoes
+        itens={[{ id: 'b', rotulo: 'B', valores: { Concorda: 0, Neutro: 0, Discorda: 0, 'Não informado': 9 } }]}
+      />,
+    );
+    expect(screen.getByText('Sem respostas neste recorte')).toBeInTheDocument();
   });
 
   it('afirmação sem ninguém não gera NaN', () => {

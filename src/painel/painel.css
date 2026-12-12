@@ -9,7 +9,7 @@
 .pn-barras-celular{list-style:none;display:grid;gap:14px}
 .pn-barras-celular .pn-rotulo,.pn-linhas .pn-rotulo{display:block;font-size:14px;line-height:1.35;color:var(--texto);margin-bottom:4px}
 .pn-trilha{display:flex;align-items:center;gap:8px;min-height:22px}
-.pn-barra{display:block;height:22px;min-width:2px;border-radius:0 3px 3px 0;background:var(--verde-claro);transition:width .4s ease}
+.pn-barra{display:block;width:calc((100% - 3.8rem) * var(--p,0));height:22px;min-width:2px;border-radius:0 3px 3px 0;background:var(--verde-claro);transition:width .4s ease}
 .pn-barra.pequena{background:repeating-linear-gradient(45deg,var(--verde-claro) 0 3px,#cfe9df 3px 6px)}
 .pn-valor{font-size:14px;font-weight:600;color:var(--texto);font-variant-numeric:tabular-nums;white-space:nowrap}
 
@@ -34,7 +34,7 @@
 .pn-indicadores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#fff;border:1px solid var(--borda);border-radius:16px;overflow:hidden}
 .pn-indicador{padding:18px 18px 16px;border-left:1px solid var(--borda)}
 .pn-indicador:first-child{border-left:0}
-.pn-ind-valor{font-family:var(--serif);font-variation-settings:"opsz" 144;font-size:38px;font-weight:700;line-height:1;color:var(--floresta);font-variant-numeric:tabular-nums}
+.pn-ind-valor{font-family:var(--serif);font-variation-settings:"opsz" 36,"WONK" 0,"SOFT" 0;font-size:38px;font-weight:700;line-height:1;color:var(--floresta);font-variant-numeric:lining-nums tabular-nums}
 .pn-indicador.destaque .pn-ind-valor{color:var(--urucum-escuro)}
 .pn-ind-rotulo{font-size:13.5px;line-height:1.4;color:var(--suave);margin-top:8px}
 @media (max-width:900px){
@@ -89,6 +89,11 @@
   .pn-filtros-linha .pn-resumo{margin:0}
   .pn-conteudo{padding-top:18px}
 }
+/* celular: as seis abas aparecem todas, em três colunas, sem rolagem lateral escondida */
+@media (max-width:639px){
+  .pn-abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:visible}
+  .pn-abas button{white-space:normal;text-align:center;padding:10px 4px;font-size:14px;line-height:1.25}
+}
 
 /* ---- respostas abertas ---- */
 .pn-nota-abertas{font-size:14px;color:var(--suave);margin-bottom:14px}
@@ -101,3 +106,5 @@
 .pn-repetida{flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:var(--floresta)}
 .pn-mais{margin-top:16px;font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid var(--floresta);background:#fff;color:var(--floresta);cursor:pointer}
 @media (max-width:639px){.pn-abertas-controles{grid-template-columns:1fr}}
+.pn-pergunta-atual{font-family:var(--serif);font-size:18px;line-height:1.4;color:var(--floresta);margin:4px 0 10px}
+.pn-lacuna{display:block;margin-top:2px}

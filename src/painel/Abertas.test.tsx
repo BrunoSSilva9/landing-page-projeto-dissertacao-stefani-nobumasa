@@ -60,4 +60,40 @@ describe('Abertas', () => {
     render(<Abertas abertas={abertas([{ texto: 'x', n: 1 }])} />);
     expect(screen.getByText(/sem vínculo com o perfil de quem respondeu/)).toBeInTheDocument();
   });
+
+  it('"sem resposta" e "prefiro não responder" saem da lista e viram uma contagem', () => {
+    render(
+      <Abertas
+        abertas={abertas([
+          { texto: 'Sem resposta.', n: 36 },
+          { texto: 'Prefiro não responder.', n: 3 },
+          { texto: 'Bom', n: 1 },
+        ])}
+      />,
+    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText('39 não responderam ou preferiram não responder.')).toBeInTheDocument();
+  });
+
+  it('mostra primeiro as mais repetidas e depois as mais longas', () => {
+    render(
+      <Abertas
+        abertas={abertas([
+          { texto: 'curta', n: 1 },
+          { texto: 'uma resposta bem mais longa e detalhada', n: 1 },
+          { texto: 'Não', n: 5 },
+        ])}
+      />,
+    );
+    const textos = screen.getAllByRole('listitem').map((li) => li.textContent);
+    expect(textos[0]).toContain('Não');
+    expect(textos[1]).toContain('uma resposta bem mais longa');
+    expect(textos[2]).toContain('curta');
+  });
+
+  it('não expõe o código interno da pergunta e mostra a pergunta inteira', () => {
+    render(<Abertas abertas={[{ id: 'Q21', pergunta: 'Q21 · Você já se sentiu excluído(a)?', respostas: [{ texto: 'x', n: 1 }] }]} />);
+    expect(screen.getByRole('option', { name: 'Você já se sentiu excluído(a)?' })).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('Q21');
+  });
 });

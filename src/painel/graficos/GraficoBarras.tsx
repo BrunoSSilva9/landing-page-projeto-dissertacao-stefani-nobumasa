@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { usaCelular, usaMenosMovimento } from '../usaCelular';
 import { COR_BARRA, COR_TEXTO, formatar, quebrar } from './estilo';
@@ -26,7 +26,8 @@ export default function GraficoBarras({ titulo, itens, formato }: Props) {
   const celular = usaCelular();
   const menosMovimento = usaMenosMovimento();
   const idHachura = 'hachura-' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  const maximo = Math.max(0, ...itens.map((i) => i.valor ?? 0));
+  // Porcentagem vai de 0 a 100: escalar pelo maior valor faria 63% parecer o dobro de 41%.
+  const maximo = formato === 'percentual' ? 100 : Math.max(0, ...itens.map((i) => i.valor ?? 0));
   const temPequeno = itens.some((i) => i.pequeno);
   const dados = itens.map((i) => ({ ...i, valor: i.valor ?? 0, texto: formatar(i.valor, formato) }));
 
@@ -47,7 +48,7 @@ export default function GraficoBarras({ titulo, itens, formato }: Props) {
                 <span className="pn-trilha">
                   <span
                     className={'pn-barra' + (i.pequeno ? ' pequena' : '')}
-                    style={{ width: `calc((100% - 3.8rem) * ${maximo > 0 ? (i.valor ?? 0) / maximo : 0})` }}
+                    style={{ '--p': maximo > 0 ? (i.valor ?? 0) / maximo : 0 } as CSSProperties}
                   />
                   <span className="pn-valor">{formatar(i.valor, formato)}</span>
                 </span>
@@ -63,7 +64,7 @@ export default function GraficoBarras({ titulo, itens, formato }: Props) {
                   <rect width="3" height="6" fill={COR_BARRA} />
                 </pattern>
               </defs>
-              <XAxis type="number" hide domain={[0, 'dataMax']} />
+              <XAxis type="number" hide domain={[0, maximo]} />
               <YAxis
                 type="category"
                 dataKey="rotulo"

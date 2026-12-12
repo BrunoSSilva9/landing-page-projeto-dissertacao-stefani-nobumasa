@@ -9,6 +9,8 @@ const CATEGORIAS: { nome: Categoria; classe: string }[] = [
   { nome: 'Discorda', classe: 'pn-c-discorda' },
   { nome: 'Não informado', classe: 'pn-c-sem-resposta' },
 ];
+// A barra cobre só quem respondeu; "Não informado" vira texto, para a nota "respostas válidas" ser verdadeira.
+const NA_BARRA = CATEGORIAS.filter((c) => c.nome !== 'Não informado');
 
 const MINIMO_PARA_NUMERO = 8; // % do segmento
 
@@ -18,13 +20,14 @@ export default function GraficoAfirmacoes({ itens, titulo = 'Afirmações por se
       <h3>{titulo}</h3>
       <div aria-hidden="true">
         <ul className="pn-legenda">
-          {CATEGORIAS.map((c) => (
+          {NA_BARRA.map((c) => (
             <li key={c.nome}><span className={`pn-amostra ${c.classe}`} />{c.nome}</li>
           ))}
         </ul>
         <ul className="pn-linhas">
           {itens.map((item) => {
-            const total = CATEGORIAS.reduce((s, c) => s + item.valores[c.nome], 0);
+            const total = NA_BARRA.reduce((s, c) => s + item.valores[c.nome], 0);
+            const semResposta = item.valores['Não informado'];
             return (
               <li key={item.id}>
                 <span className="pn-rotulo">{item.rotulo}</span>
@@ -32,16 +35,19 @@ export default function GraficoAfirmacoes({ itens, titulo = 'Afirmações por se
                   <span className="pn-sem-respostas">Sem respostas neste recorte</span>
                 ) : (
                   <span className="pn-empilhada">
-                    {CATEGORIAS.map((c) => {
+                    {NA_BARRA.map((c) => {
                       const v = item.valores[c.nome];
                       const pct = (100 * v) / total;
                       return v === 0 ? null : (
                         <span key={c.nome} className={`pn-segmento ${c.classe}`} style={{ width: `${pct}%` }}>
-                          {pct >= MINIMO_PARA_NUMERO ? v.toLocaleString('pt-BR') : ''}
+                          {pct >= MINIMO_PARA_NUMERO ? `${Math.round(pct)}%` : ''}
                         </span>
                       );
                     })}
                   </span>
+                )}
+                {total > 0 && semResposta > 0 && (
+                  <span className="pn-sem-respostas pn-lacuna">{semResposta.toLocaleString('pt-BR')} sem resposta</span>
                 )}
               </li>
             );

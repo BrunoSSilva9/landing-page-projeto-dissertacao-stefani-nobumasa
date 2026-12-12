@@ -98,17 +98,18 @@ export default function Painel({ dados }: { dados: Dados }) {
             <ResumoRecorte n={n} selecao={selecao} aoRemover={alternar} />
           </div>
         )}
-        <div className="pn-abas" role="tablist" aria-label="Seções do painel">
-          {abas.map((a, i) => (
-            <button
-              key={a.id} ref={(el) => { refsAbas.current[i] = el; }}
-              id={`aba-${a.id}`} type="button" role="tab" aria-selected={a.id === abaId} aria-controls="pn-conteudo"
-              tabIndex={a.id === abaId ? 0 : -1} onClick={() => setAbaId(a.id)} onKeyDown={(ev) => aoTeclarAba(ev, i)}
-            >
-              {a.rotulo}
-            </button>
-          ))}
-        </div>
+      </div>
+
+      <div className="pn-abas" role="tablist" aria-label="Seções do painel">
+        {abas.map((a, i) => (
+          <button
+            key={a.id} ref={(el) => { refsAbas.current[i] = el; }}
+            id={`aba-${a.id}`} type="button" role="tab" aria-selected={a.id === abaId} aria-controls="pn-conteudo"
+            tabIndex={a.id === abaId ? 0 : -1} onClick={() => setAbaId(a.id)} onKeyDown={(ev) => aoTeclarAba(ev, i)}
+          >
+            {a.rotulo}
+          </button>
+        ))}
       </div>
 
       <div id="pn-conteudo" role="tabpanel" aria-labelledby={`aba-${abaId}`} className="pn-conteudo">

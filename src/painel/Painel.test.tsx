@@ -45,6 +45,11 @@ describe('filtros e recorte', () => {
 });
 
 describe('abas', () => {
+  it('as abas ficam fora da faixa fixa, para poderem quebrar linha e aparecer todas', () => {
+    render(<Painel dados={dados} />);
+    expect(screen.getByRole('tablist').closest('.pn-topo')).toBeNull();
+  });
+
   it('aba Percepções mostra o gráfico de afirmações', async () => {
     render(<Painel dados={dados} />);
     await userEvent.click(screen.getByRole('tab', { name: 'Percepções' }));
