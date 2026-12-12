@@ -114,6 +114,27 @@ describe('porcentagem nas contagens', () => {
   });
 });
 
+describe('gráficos que o filtro já responde', () => {
+  const porRenda = 'Quem recebe ou recebeu PNAES, por renda?';
+  const porConhecimento = 'Quem recebe ou recebeu PNAES, por conhecimento do programa?';
+
+  it('filtro de PNAES esconde as taxas de quem recebe PNAES e explica por quê', () => {
+    history.replaceState(null, '', '/?pnaes=N%C3%A3o&aba=pnaes');
+    render(<Painel dados={dados} />);
+    expect(screen.queryByRole('heading', { name: porRenda })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: porConhecimento })).not.toBeInTheDocument();
+    expect(screen.getByText(/o filtro de PNAES já responde/)).toBeInTheDocument();
+  });
+
+  it('sem filtro de PNAES, ou com Sim e Não juntos, as taxas aparecem', () => {
+    history.replaceState(null, '', '/?pnaes=Sim&pnaes=N%C3%A3o&aba=pnaes');
+    render(<Painel dados={dados} />);
+    expect(screen.getByRole('heading', { name: porRenda })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: porConhecimento })).toBeInTheDocument();
+    expect(screen.queryByText(/o filtro de PNAES já responde/)).not.toBeInTheDocument();
+  });
+});
+
 describe('estado na URL', () => {
   it('lê filtro e aba da URL e ignora valores desconhecidos', () => {
     history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o&curso=Qualquer&aba=pnaes');

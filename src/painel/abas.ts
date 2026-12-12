@@ -1,6 +1,9 @@
+import type { Dimensao } from '../dados/tipos';
+
 export type Grafico =
   | { tipo: 'contagem'; id: string; titulo: string }
-  | { tipo: 'taxa'; id: string; titulo: string }
+  /** respondidaPor: com uma só opção marcada nesse filtro, o próprio filtro responde a taxa (0% ou 100%) */
+  | { tipo: 'taxa'; id: string; titulo: string; respondidaPor?: Dimensao }
   | { tipo: 'afirmacoes'; titulo: string };
 
 export type Aba = { id: string; rotulo: string; graficos: Grafico[] };
@@ -43,8 +46,8 @@ export const abas: Aba[] = [
     rotulo: 'PNAES',
     graficos: [
       { tipo: 'contagem', id: 'conhecimento', titulo: 'Conhecem o PNAES?' },
-      { tipo: 'taxa', id: 'pnaes_por_renda', titulo: 'Quem recebe ou recebeu PNAES, por renda?' },
-      { tipo: 'taxa', id: 'pnaes_por_conhecimento', titulo: 'Quem recebe ou recebeu PNAES, por conhecimento do programa?' },
+      { tipo: 'taxa', id: 'pnaes_por_renda', titulo: 'Quem recebe ou recebeu PNAES, por renda?', respondidaPor: 'pnaes' },
+      { tipo: 'taxa', id: 'pnaes_por_conhecimento', titulo: 'Quem recebe ou recebeu PNAES, por conhecimento do programa?', respondidaPor: 'pnaes' },
       { tipo: 'contagem', id: 'modalidades', titulo: 'Quais auxílios do PNAES receberam?' },
       { tipo: 'contagem', id: 'como_conheceu', titulo: 'Como conheceram o PNAES?' },
       { tipo: 'contagem', id: 'sustento', titulo: 'Como se sustentam durante o curso?' },

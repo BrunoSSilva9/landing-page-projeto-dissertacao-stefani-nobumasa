@@ -44,6 +44,7 @@
 .pn-conteudo{padding-top:32px}
 .pn-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 56px}
 .pn-largura-total{grid-column:1/-1}
+.pn-oculto{font-size:14px;color:var(--suave);margin-bottom:24px;max-width:40em}
 .pn-nota{margin-top:36px;font-size:13.5px;color:var(--suave)}
 .pn-aviso{max-width:36em;font-size:16px;line-height:1.5;color:var(--texto)}
 .pn-aviso p{margin-bottom:14px}

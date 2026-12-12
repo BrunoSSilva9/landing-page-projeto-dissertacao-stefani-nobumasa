@@ -56,6 +56,8 @@ export default function Painel({ dados }: { dados: Dados }) {
   const n = tamanhoRecorte(dados, idx);
   const aba = abas.find((a) => a.id === abaId)!;
   const comFiltros = aba.id !== 'abertas';
+  const respondido = (g: Grafico) => g.tipo === 'taxa' && !!g.respondidaPor && selecao[g.respondidaPor].length === 1;
+  const visiveis = aba.graficos.filter((g) => !respondido(g));
   const frase = descreverRecorte(selecao, calcularIndicadores(dados, idx));
   const botaoLimpar = <button type="button" className="pn-acao" onClick={() => limpar()}>Limpar filtros</button>;
 
@@ -142,7 +144,12 @@ export default function Painel({ dados }: { dados: Dados }) {
           <div className="pn-aviso" role="status"><p>Grupo pequeno demais para mostrar com segurança: menos de {LIMITE_PEQUENO} pessoas. Tire algum filtro para ver os dados.</p>{botaoLimpar}</div>
         ) : (
           <>
-            <div className="pn-grade">{aba.graficos.map(desenhar)}</div>
+            {visiveis.length < aba.graficos.length && (
+              <p className="pn-oculto">
+                Os gráficos de quem recebe ou recebeu PNAES estão ocultos: o filtro de PNAES já responde a essa pergunta.
+              </p>
+            )}
+            <div className="pn-grade">{visiveis.map(desenhar)}</div>
             <p className="pn-nota">
               Gráficos de contagem: % sobre todos do recorte, ou sobre quem respondeu quando cabe mais de uma opção.
               Taxas e afirmações: % sobre as respostas válidas. Amostra não probabilística.
