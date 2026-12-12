@@ -6,6 +6,7 @@ import {
   calcularTaxa,
   indicesDoRecorte,
   LIMITE_PEQUENO,
+  resumirTaxa,
   selecaoVazia,
   somarContagem,
   tamanhoRecorte,
@@ -79,6 +80,32 @@ describe('calcularTaxa', () => {
     const [a] = calcularTaxa(fx, 'abandono_por_curso', idx);
     expect(LIMITE_PEQUENO).toBe(10);
     expect(a).toMatchObject({ rotulo: 'A', num: 1, den: 4, pct: 25, pequeno: true });
+  });
+});
+
+describe('resumirTaxa', () => {
+  const linha = (rotulo: string, num: number, den: number) =>
+    ({ rotulo, num, den, pct: den ? Math.round((100 * num) / den) : null, pequeno: den < LIMITE_PEQUENO });
+
+  it('média é o total de sim sobre o total de respostas, não a média das porcentagens', () => {
+    expect(resumirTaxa([linha('A', 10, 20), linha('B', 30, 40)]).media).toBe(67); // 40/60
+  });
+
+  it('grupo pequeno nunca é apontado como o mais alto', () => {
+    const r = resumirTaxa([linha('A', 9, 9), linha('B', 30, 40), linha('C', 10, 40)]);
+    expect(r.maior).toEqual({ rotulo: 'B', pct: 75 });
+  });
+
+  it('empate no topo não aponta ninguém', () => {
+    expect(resumirTaxa([linha('A', 20, 40), linha('B', 20, 40)]).maior).toBeNull();
+  });
+
+  it('com menos de dois grupos comparáveis não aponta ninguém', () => {
+    expect(resumirTaxa([linha('A', 20, 40), linha('B', 0, 0)]).maior).toBeNull();
+  });
+
+  it('sem respostas a média é null', () => {
+    expect(resumirTaxa([linha('A', 0, 0)]).media).toBeNull();
   });
 });
 

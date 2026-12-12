@@ -67,8 +67,8 @@ export default function Abertas({ abertas }: { abertas: PerguntaAberta[] }) {
         <ul className="pn-lista-abertas">
           {lista.slice(0, mostradas).map((r) => (
             <li key={r.texto}>
-              <span>{r.texto}</span>
-              {r.n > 1 && <span className="pn-repetida">×{r.n}</span>}
+              <blockquote><p>{r.texto}</p></blockquote>
+              {r.n > 1 && <p className="pn-repetida">{r.n.toLocaleString('pt-BR')} pessoas escreveram isso</p>}
             </li>
           ))}
         </ul>

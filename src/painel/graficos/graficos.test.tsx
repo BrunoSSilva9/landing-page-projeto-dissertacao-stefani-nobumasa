@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import GraficoAfirmacoes from './GraficoAfirmacoes';
 import GraficoBarras from './GraficoBarras';
-import Indicadores from './Indicadores';
 import TabelaAcessivel from './TabelaAcessivel';
+import { textoLeitura } from './estilo';
 
 describe('GraficoBarras', () => {
   it('tabela acessível tem os mesmos números', () => {
@@ -72,6 +72,54 @@ describe('GraficoBarras: escala', () => {
   });
 });
 
+describe('GraficoBarras: média e destaque', () => {
+  const itens = [{ rotulo: 'A', valor: 63 }, { rotulo: 'B', valor: 41 }];
+
+  it('no computador também desenha barras em HTML (uma por item)', () => {
+    const { container } = render(<GraficoBarras titulo="t" formato="percentual" itens={itens} />);
+    expect(container.querySelectorAll('.pn-barra')).toHaveLength(2);
+  });
+
+  it('traço da média fica na posição da média do recorte', () => {
+    const { container } = render(<GraficoBarras titulo="t" formato="percentual" itens={itens} media={49} />);
+    const traco = container.querySelector<HTMLElement>('.pn-media')!;
+    expect(traco.style.getPropertyValue('--m')).toBe('0.49');
+  });
+
+  it('grupo sem dado (—) não ganha barra nem traço', () => {
+    const { container } = render(
+      <GraficoBarras titulo="t" formato="percentual" itens={[{ rotulo: 'A', valor: 44 }, { rotulo: 'B', valor: null }]} media={44} />,
+    );
+    expect(container.querySelectorAll('.pn-barra')).toHaveLength(1);
+    expect(container.querySelectorAll('.pn-media')).toHaveLength(1);
+  });
+
+  it('só a barra apontada fica em destaque', () => {
+    const { container } = render(<GraficoBarras titulo="t" formato="percentual" itens={itens} destaque="A" />);
+    const barras = container.querySelectorAll('.pn-barra');
+    expect(barras[0]).toHaveClass('destaque');
+    expect(barras[1]).not.toHaveClass('destaque');
+  });
+
+  it('a leitura aparece logo abaixo da pergunta', () => {
+    render(<GraficoBarras titulo="Quem já pensou em abandonar?" formato="percentual" itens={itens} leitura="Média do recorte: 49%." />);
+    expect(screen.getByText('Média do recorte: 49%.')).toBeInTheDocument();
+  });
+});
+
+describe('textoLeitura', () => {
+  it('diz a média e o mais alto', () => {
+    expect(textoLeitura({ media: 49, maior: { rotulo: 'Ciências Biológicas', pct: 63 } }))
+      .toBe('Média do recorte: 49% (traço). Mais alto: Ciências Biológicas, 63%.');
+  });
+  it('sem mais alto diz só a média', () => {
+    expect(textoLeitura({ media: 49, maior: null })).toBe('Média do recorte: 49% (traço).');
+  });
+  it('sem média não diz nada', () => {
+    expect(textoLeitura({ media: null, maior: null })).toBe('');
+  });
+});
+
 describe('TabelaAcessivel', () => {
   it('o recorte de "visualmente oculto" fica num envoltório, não na própria tabela', () => {
     // Num <table> o clip/overflow não contém o conteúdo: os rótulos longos alargam a página
@@ -91,22 +139,53 @@ describe('GraficoAfirmacoes', () => {
   it('tabela acessível lista as quatro categorias', () => {
     render(<GraficoAfirmacoes itens={itens} />);
     const tabela = screen.getByRole('table');
-    expect(tabela).toHaveTextContent('S6 · Vejo relação do curso com meus objetivos');
+    expect(tabela).toHaveTextContent('Vejo relação do curso com meus objetivos');
     expect(tabela).toHaveTextContent('34857120');
   });
 
-  it('segmentos mostram porcentagem das respostas válidas e a lacuna vira texto', () => {
-    render(
+  it('porcentagens das respostas válidas: discorda à esquerda, concorda à direita; lacuna vira texto', () => {
+    const { container } = render(
       <GraficoAfirmacoes
-        itens={[{ id: 'a', rotulo: 'Afirmação A', valores: { Concorda: 300, Neutro: 60, Discorda: 40, 'Não informado': 17 } }]}
+        itens={[{ id: 's5_a', rotulo: 'S5 · Afirmação A', valores: { Concorda: 300, Neutro: 60, Discorda: 40, 'Não informado': 17 } }]}
       />,
     );
-    expect(screen.getByText('75%')).toBeInTheDocument();
-    expect(screen.getByText('15%')).toBeInTheDocument();
-    expect(screen.getByText('10%')).toBeInTheDocument();
+    expect(container.querySelector('.pn-lado-discorda')).toHaveTextContent('10%');
+    expect(container.querySelector('.pn-lado-concorda')).toHaveTextContent('75%');
     expect(screen.getByText('17 sem resposta')).toBeInTheDocument();
     // a tabela acessível continua com as contagens das quatro categorias
     expect(screen.getByRole('table')).toHaveTextContent('300604017');
+  });
+
+  it('a escala diverge do eixo: neutro fica dividido ao meio sobre o centro', () => {
+    const { container } = render(
+      <GraficoAfirmacoes
+        itens={[{ id: 's5_a', rotulo: 'A', valores: { Concorda: 300, Neutro: 60, Discorda: 40, 'Não informado': 0 } }]}
+      />,
+    );
+    // 50 - (10 + 15/2) / 2 = 41.25: cada lado do eixo vale 100% das respostas
+    expect(container.querySelector<HTMLElement>('.pn-recuo')!.style.getPropertyValue('--w')).toBe('41.25');
+    const w = [...container.querySelectorAll<HTMLElement>('.pn-segmento')].map((e) => e.style.getPropertyValue('--w'));
+    expect(w).toEqual(['5', '7.5', '37.5']);
+  });
+
+  it('agrupa pelas dimensões da pesquisa e esconde o código da seção', () => {
+    const v = { Concorda: 1, Neutro: 1, Discorda: 1, 'Não informado': 0 };
+    const { container } = render(
+      <GraficoAfirmacoes
+        itens={[
+          { id: 's4_confio', rotulo: 'S4 · Confio no meu desempenho acadêmico', valores: v },
+          { id: 's5_acolhido', rotulo: 'S5 · Sinto-me acolhido(a) na UFRA', valores: v },
+          { id: 's6_praticas', rotulo: 'S6 · Práticas pedagógicas', valores: v },
+          { id: 's7_concluir', rotulo: 'S7 · Pretendo concluir o curso', valores: v },
+        ]}
+      />,
+    );
+    const nomes = ['Autoeficácia acadêmica', 'Senso de pertencimento', 'Relevância curricular', 'Intenção de persistência'];
+    expect([...container.querySelectorAll('.pn-secao-afirmacoes h4')].map((h) => h.textContent)).toEqual(nomes);
+    // quem usa leitor de tela recebe a dimensão na tabela
+    for (const nome of nomes) expect(screen.getByRole('table')).toHaveTextContent(nome);
+    expect(document.body.textContent).not.toMatch(/S\d ·/);
+    expect(screen.getAllByText('Confio no meu desempenho acadêmico').length).toBeGreaterThan(0);
   });
 
   it('só "Não informado" equivale a sem respostas', () => {
@@ -124,12 +203,3 @@ describe('GraficoAfirmacoes', () => {
   });
 });
 
-describe('Indicadores', () => {
-  it('mostra os cinco valores e travessão quando a base é zero', () => {
-    render(<Indicadores valores={{ participantes: 417, rendaAte1621: 51, pnaes: 32, abandonar: null, concluir: 90 }} />);
-    expect(screen.getByText('417')).toBeInTheDocument();
-    expect(screen.getByText('51%')).toBeInTheDocument();
-    expect(screen.getByText('—')).toBeInTheDocument();
-    expect(screen.getByText('já pensaram em abandonar o curso')).toBeInTheDocument();
-  });
-});

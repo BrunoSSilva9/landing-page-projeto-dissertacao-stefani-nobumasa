@@ -28,10 +28,16 @@ describe('Abertas', () => {
     expect(screen.queryByRole('button', { name: 'Mostrar mais' })).not.toBeInTheDocument();
   });
 
-  it('texto repetido mostra ×N', () => {
+  it('texto repetido diz quantas pessoas escreveram aquilo', () => {
     render(<Abertas abertas={abertas([{ texto: 'Não', n: 92 }, { texto: 'Bom', n: 1 }])} />);
-    expect(screen.getByText('×92')).toBeInTheDocument();
-    expect(screen.queryByText('×1')).not.toBeInTheDocument();
+    expect(screen.getByText('92 pessoas escreveram isso')).toBeInTheDocument();
+    expect(screen.queryByText(/1 pessoa/)).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('×');
+  });
+
+  it('cada resposta é uma citação', () => {
+    render(<Abertas abertas={abertas([{ texto: 'Bom', n: 1 }])} />);
+    expect(screen.getByText('Bom').closest('blockquote')).not.toBeNull();
   });
 
   it('sem resultado explica o que foi buscado', async () => {

@@ -15,22 +15,24 @@ beforeEach(() => history.replaceState(null, '', '/'));
 describe('filtros e recorte', () => {
   it('filtrar por Administração mostra n = 95', async () => {
     render(<Painel dados={dados} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Administração' }));
-    expect(screen.getByText(/n = 95 participantes/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Administração' }));
+    expect(screen.getByText(/Você está vendo 95 participantes/)).toBeInTheDocument();
   });
 
   it('recorte pequeno esconde os gráficos', async () => {
     render(<Painel dados={dados} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Não informado' })); // turno com 1 pessoa
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Não informado' })); // turno com 1 pessoa
     expect(screen.getByText(/Grupo pequeno demais/)).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Participantes por curso' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Em que curso estão?' })).not.toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Limpar filtros' }));
+    expect(screen.getByText('Você está vendo 417 participantes.')).toBeInTheDocument();
   });
 
   it('remover a etiqueta limpa o filtro', async () => {
     render(<Painel dados={dados} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Integral' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Integral' }));
     await userEvent.click(screen.getByRole('button', { name: 'Remover filtro Integral' }));
-    expect(screen.getByText(/n = 417 participantes/)).toBeInTheDocument();
+    expect(screen.getByText('Você está vendo 417 participantes.')).toBeInTheDocument();
   });
 
   it('recorte vazio mostra mensagem própria, sem NaN', () => {
@@ -39,7 +41,8 @@ describe('filtros e recorte', () => {
     )!;
     history.replaceState(null, '', `/?curso=${encodeURIComponent(curso)}&turno=${encodeURIComponent('Não informado')}`);
     render(<Painel dados={dados} />);
-    expect(screen.getByText(/Nenhum participante neste recorte/)).toBeInTheDocument();
+    expect(screen.getByText('Nenhum participante neste recorte.')).toBeInTheDocument();
+    expect(within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Limpar filtros' })).toBeInTheDocument();
     expect(document.body.textContent).not.toContain('NaN');
   });
 });
@@ -53,7 +56,7 @@ describe('abas', () => {
   it('aba Percepções mostra o gráfico de afirmações', async () => {
     render(<Painel dados={dados} />);
     await userEvent.click(screen.getByRole('tab', { name: 'Percepções' }));
-    expect(screen.getByRole('heading', { name: 'Afirmações por seção' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Quanto concordam com cada afirmação?' })).toBeInTheDocument();
   });
 
   it('setas do teclado trocam de aba', async () => {
@@ -67,14 +70,22 @@ describe('abas', () => {
     render(<Painel dados={dados} />);
     await userEvent.click(screen.getByRole('tab', { name: 'Respostas abertas' }));
     expect(await screen.findByRole('searchbox', { name: 'Buscar nas respostas' })).toBeInTheDocument();
-    expect(screen.queryByText(/n = /)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Administração' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Você está vendo/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Administração' })).not.toBeInTheDocument();
   });
 
-  it('visão geral mostra os indicadores do Looker', () => {
+  it('a frase do recorte substitui a faixa de indicadores e traz os números do Looker', () => {
     render(<Painel dados={dados} />);
-    const ind = within(screen.getByRole('group', { name: 'Indicadores do recorte' }));
-    for (const valor of ['417', '51%', '32%', '49%', '90%']) expect(ind.getByText(valor)).toBeInTheDocument();
+    expect(screen.getByText('Você está vendo 417 participantes.')).toBeInTheDocument();
+    expect(screen.getByText(
+      '51% têm renda familiar de até R$ 1.621, 32% recebem ou receberam PNAES, 49% já pensaram em abandonar o curso e 90% pretendem concluir.',
+    )).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Indicadores do recorte' })).not.toBeInTheDocument();
+  });
+
+  it('gráfico de taxa traz a leitura calculada', () => {
+    render(<Painel dados={dados} />);
+    expect(screen.getByText('Média do recorte: 49% (traço). Mais alto: Ciências Biológicas, 63%.')).toBeInTheDocument();
   });
 });
 
@@ -82,13 +93,13 @@ describe('estado na URL', () => {
   it('lê filtro e aba da URL e ignora valores desconhecidos', () => {
     history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o&curso=Qualquer&aba=pnaes');
     render(<Painel dados={dados} />);
-    expect(screen.getByText(/n = 95 participantes/)).toBeInTheDocument();
+    expect(screen.getByText(/Você está vendo 95 participantes/)).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'PNAES', selected: true })).toBeInTheDocument();
   });
 
   it('escreve o recorte na URL ao filtrar', async () => {
     render(<Painel dados={dados} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Administração' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Administração' }));
     expect(decodeURIComponent(window.location.search)).toContain('curso=Administração');
   });
 });
@@ -106,7 +117,7 @@ describe('no celular', () => {
     const botao = screen.getByRole('button', { name: /^Filtros/ });
     await userEvent.click(botao);
     expect(screen.getByRole('dialog', { name: 'Filtros' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Administração' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Administração' }));
     expect(screen.getByRole('button', { name: 'Ver 95 resultados' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

@@ -18,24 +18,26 @@
     --urucum:#D85A30;
     --urucum-escuro:#B5481F;
     --acai:#4a1f3d;
-    --areia:#f6f1e7;
-    --areia-2:#efe6d4;
+    --fundo:#ffffff;
+    --nevoa:#EDF3EF;
+    --trilho:#E2EAE5;
+    --neutro:#B9C5BF;
     --texto:#1f2a26;
     --suave:#5b6b65;
-    --borda:#e3dccd;
+    --borda:#D3DDD8;
     --foco:#E7B35A;
     --serif:"Fraunces",Georgia,"Times New Roman",serif;
     --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-padding-top:76px}
-  body{font-family:var(--sans);color:var(--texto);background:var(--areia);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--sans);color:var(--texto);background:var(--fundo);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:var(--verde)}
   :focus-visible{outline:3px solid var(--foco);outline-offset:3px;border-radius:4px}
   .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 
   /* NAV */
-  nav{position:sticky;top:0;z-index:20;background:rgba(246,241,231,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--borda)}
+  nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--borda)}
   nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
   .marca{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--floresta);text-decoration:none;white-space:nowrap}
   .marca svg{width:26px;height:26px;flex:none}
@@ -70,7 +72,7 @@
   .num .v{font-family:var(--serif);font-variation-settings:"opsz" 144;font-size:46px;font-weight:700;line-height:1;color:var(--floresta);font-variant-numeric:tabular-nums}
   .num .r{font-size:13.5px;color:var(--suave);margin-top:8px;line-height:1.45}
   .num.destaque .v{color:var(--urucum-escuro)}
-  .barra{display:flex;height:6px;border-radius:6px;background:var(--areia-2);margin-top:16px;overflow:hidden}
+  .barra{display:flex;height:6px;border-radius:6px;background:var(--trilho);margin-top:16px;overflow:hidden}
   .barra span{display:block;height:100%;width:var(--w);background:var(--verde-claro)}
   .barra span.b2{background:var(--floresta)}
   .barra span.b3{background:var(--urucum)}
@@ -99,7 +101,7 @@
   .abertas b{color:var(--floresta)}
 
   /* PAINEL */
-  .painel-sec{background:linear-gradient(180deg,var(--areia) 0%,#e9f3ee 100%)}
+  .painel-sec{background:var(--nevoa)}
   #painel-app{margin-top:32px;min-height:640px}
   .painel-externo{margin-top:28px;font-size:14.5px;color:var(--suave)}
 
@@ -111,7 +113,7 @@
   .amostra b{display:block;font-family:var(--serif);font-variation-settings:"opsz" 144;font-size:44px;color:var(--floresta);line-height:1}
   .amostra small{font-size:13.5px;color:var(--suave)}
   .amostra div:nth-child(3) b{color:var(--urucum-escuro)}
-  .aviso{background:#fff4ec;border:1px solid #f2cbb4;border-left:5px solid var(--urucum);border-radius:12px;padding:24px 26px;margin-bottom:32px}
+  .aviso{background:#fff;border:1px solid var(--borda);border-left:5px solid var(--urucum);border-radius:12px;padding:24px 26px;margin-bottom:32px}
   .etica dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14.5px;margin-top:14px}
   .etica dt{color:var(--suave)}
   .etica dd{font-weight:600;color:var(--floresta)}
@@ -209,7 +211,7 @@
     <path fill="#083a2e" opacity=".7" d="M0 180C50 165 90 170 130 155S210 165 250 160S330 135 370 140S450 165 490 158S570 132 610 138S690 162 730 156S810 130 850 136S930 160 970 154S1050 128 1090 134S1170 158 1210 152S1290 130 1330 136S1410 150 1440 148V220H0Z"/>
   </svg>
   <svg class="rio" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#f6f1e7" d="M0 60C180 20 360 20 540 50S920 90 1100 50S1360 20 1440 30V90H0Z"/>
+    <path fill="#ffffff" d="M0 60C180 20 360 20 540 50S920 90 1100 50S1360 20 1440 30V90H0Z"/>
   </svg>
 </header>
 

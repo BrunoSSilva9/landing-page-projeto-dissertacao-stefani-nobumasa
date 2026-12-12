@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   calcularAfirmacoes, calcularIndicadores, calcularTaxa, indicesDoRecorte,
-  LIMITE_PEQUENO, selecaoVazia, somarContagem, tamanhoRecorte,
+  LIMITE_PEQUENO, resumirTaxa, somarContagem, tamanhoRecorte,
 } from '../dados/agregacao';
 import type { Dados, Dimensao, PerguntaAberta, Selecao } from '../dados/tipos';
 import { abas, type Grafico } from './abas';
@@ -10,7 +10,8 @@ import Filtros from './filtros/Filtros';
 import ResumoRecorte from './filtros/ResumoRecorte';
 import GraficoAfirmacoes from './graficos/GraficoAfirmacoes';
 import GraficoBarras from './graficos/GraficoBarras';
-import Indicadores from './graficos/Indicadores';
+import { textoLeitura } from './graficos/estilo';
+import { descreverRecorte } from './leitura';
 import { usaCelular } from './usaCelular';
 import './painel.css';
 
@@ -55,6 +56,8 @@ export default function Painel({ dados }: { dados: Dados }) {
   const n = tamanhoRecorte(dados, idx);
   const aba = abas.find((a) => a.id === abaId)!;
   const comFiltros = aba.id !== 'abertas';
+  const frase = descreverRecorte(selecao, calcularIndicadores(dados, idx));
+  const botaoLimpar = <button type="button" className="pn-acao" onClick={() => limpar()}>Limpar filtros</button>;
 
   const alternar = (dim: Dimensao, opcao: string) =>
     setSelecao((s) => ({
@@ -73,17 +76,19 @@ export default function Painel({ dados }: { dados: Dados }) {
 
   const desenhar = (g: Grafico, i: number) => {
     switch (g.tipo) {
-      case 'indicadores':
-        return <div key="ind" className="pn-largura-total"><Indicadores valores={calcularIndicadores(dados, idx)} /></div>;
       case 'contagem':
         return <GraficoBarras key={g.id + i} titulo={g.titulo} formato="numero" itens={somarContagem(dados, g.id, idx)} />;
-      case 'taxa':
+      case 'taxa': {
+        const linhas = calcularTaxa(dados, g.id, idx);
+        const resumo = resumirTaxa(linhas);
         return (
           <GraficoBarras
             key={g.id} titulo={g.titulo} formato="percentual"
-            itens={calcularTaxa(dados, g.id, idx).map((t) => ({ rotulo: t.rotulo, valor: t.pct, pequeno: t.den > 0 && t.pequeno }))}
+            itens={linhas.map((t) => ({ rotulo: t.rotulo, valor: t.pct, pequeno: t.den > 0 && t.pequeno }))}
+            media={resumo.media} destaque={resumo.maior?.rotulo ?? null} leitura={textoLeitura(resumo)}
           />
         );
+      }
       case 'afirmacoes':
         return <div key="afirm" className="pn-largura-total"><GraficoAfirmacoes titulo={g.titulo} itens={calcularAfirmacoes(dados, idx)} /></div>;
     }
@@ -91,14 +96,21 @@ export default function Painel({ dados }: { dados: Dados }) {
 
   return (
     <div className="pn-painel">
-      <div className="pn-topo">
-        {comFiltros && (
+      {comFiltros && (
+        <div className="pn-topo">
           <div className="pn-filtros-linha">
             <Filtros dados={dados} selecao={selecao} total={n} celular={celular} aoAlternar={alternar} aoLimpar={limpar} />
-            <ResumoRecorte n={n} selecao={selecao} aoRemover={alternar} />
+            <ResumoRecorte n={n} mostrarTotal={celular} selecao={selecao} aoRemover={alternar} />
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {comFiltros && (
+        <div className="pn-frase" aria-live="polite">
+          <p className="pn-frase-quem">{frase.quem}</p>
+          {frase.numeros && <p className="pn-frase-numeros">{frase.numeros}</p>}
+        </div>
+      )}
 
       <div className="pn-abas" role="tablist" aria-label="Seções do painel">
         {abas.map((a, i) => (
@@ -118,9 +130,9 @@ export default function Painel({ dados }: { dados: Dados }) {
             : erroAbertas ? <p className="pn-aviso" role="alert">Não foi possível carregar as respostas abertas. Recarregue a página.</p>
             : <p className="pn-aviso" role="status">Carregando as respostas…</p>
         ) : n === 0 ? (
-          <p className="pn-aviso" role="status">Nenhum participante neste recorte. Remova algum filtro.</p>
+          <div className="pn-aviso" role="status"><p>Esta combinação de filtros não tem ninguém. Tire algum filtro para ver os dados.</p>{botaoLimpar}</div>
         ) : n < LIMITE_PEQUENO ? (
-          <p className="pn-aviso" role="status">Grupo pequeno demais para exibir com segurança (n &lt; {LIMITE_PEQUENO}). Remova algum filtro.</p>
+          <div className="pn-aviso" role="status"><p>Grupo pequeno demais para mostrar com segurança: menos de {LIMITE_PEQUENO} pessoas. Tire algum filtro para ver os dados.</p>{botaoLimpar}</div>
         ) : (
           <>
             <div className="pn-grade">{aba.graficos.map(desenhar)}</div>

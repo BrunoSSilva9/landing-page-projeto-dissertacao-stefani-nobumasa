@@ -40,13 +40,29 @@ export function calcularTaxa(
   d: Dados,
   id: string,
   idx: number[],
-): { rotulo: string; num: number; den: number; pct: number | null; pequeno: boolean }[] {
+): LinhaTaxa[] {
   const t = d.taxas[id];
   return t.grupos.map((rotulo, j) => {
     const num = soma(idx.map((i) => t.num[i][j]));
     const den = soma(idx.map((i) => t.den[i][j]));
     return { rotulo, num, den, pct: pct(num, den), pequeno: den < LIMITE_PEQUENO };
   });
+}
+
+export type LinhaTaxa = { rotulo: string; num: number; den: number; pct: number | null; pequeno: boolean };
+export type ResumoTaxa = { media: number | null; maior: { rotulo: string; pct: number } | null };
+
+/**
+ * Média do recorte (total de "sim" sobre o total de respostas) e o grupo mais alto.
+ * Só grupos com n >= LIMITE_PEQUENO concorrem; empate ou menos de dois grupos não apontam ninguém.
+ */
+export function resumirTaxa(linhas: LinhaTaxa[]): ResumoTaxa {
+  const media = pct(soma(linhas.map((l) => l.num)), soma(linhas.map((l) => l.den)));
+  const comparaveis = linhas.filter((l) => !l.pequeno && l.pct !== null) as (LinhaTaxa & { pct: number })[];
+  if (comparaveis.length < 2) return { media, maior: null };
+  const topo = Math.max(...comparaveis.map((l) => l.pct));
+  const noTopo = comparaveis.filter((l) => l.pct === topo);
+  return { media, maior: noTopo.length === 1 ? { rotulo: noTopo[0].rotulo, pct: topo } : null };
 }
 
 type CategoriaAfirmacao = 'Concorda' | 'Neutro' | 'Discorda' | 'Não informado';
