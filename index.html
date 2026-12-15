@@ -53,6 +53,7 @@
   .contexto{font-size:15px;color:rgba(255,255,255,.8)}
   .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,5.4vw,68px);line-height:1.04;margin:14px 0 0;max-width:12ch}
   .autora{margin-top:14px;font-size:18px;font-weight:500;color:#fff}
+  .objetivo{margin-top:20px;font-size:18px;line-height:1.55;color:rgba(255,255,255,.92);max-width:30em}
   .acoes{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:32px}
   .btn{display:inline-block;padding:13px 22px;border-radius:6px;font-weight:600;font-size:16px;text-decoration:none;background:#fff;color:var(--floresta);transition:background .2s}
   .btn:hover{background:var(--menta)}
@@ -73,18 +74,21 @@
   .pesquisa .titulo{margin-top:18px;font-size:15px;color:var(--suave);max-width:40em}
 
   /* QUESTIONARIO: cada dimensao abre a aba correspondente do painel */
-  .secoes{list-style:none;columns:2;column-gap:56px;margin-top:40px}
-  .secoes li{break-inside:avoid;border-top:1px solid var(--borda)}
-  .secoes a{display:grid;grid-template-columns:28px 1fr;gap:2px 12px;padding:18px 0;text-decoration:none;color:inherit}
-  .secoes .n{grid-row:span 2;font-size:15px;font-weight:600;color:var(--suave);font-variant-numeric:lining-nums tabular-nums;padding-top:2px}
-  .secoes h3{font-size:18px;line-height:1.35;color:var(--verde);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.2em;transition:text-decoration-color .2s}
-  .secoes a:hover h3{text-decoration-color:currentColor}
-  .secoes p{font-size:15.5px;color:var(--suave)}
+  .faixa{background:var(--nevoa)}
+  .grupos-dimensoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;margin-top:40px;align-items:start}
+  .grupo-dimensoes h3{font-size:16px;font-weight:700;color:var(--floresta);padding-bottom:10px}
+  .secoes{list-style:none}
+  .secoes li{border-top:1px solid var(--borda)}
+  .secoes a{display:grid;grid-template-columns:52px 1fr;gap:4px 16px;padding:22px 0;text-decoration:none;color:inherit}
+  .secoes .n{grid-row:span 2;font-family:var(--serif);font-size:40px;font-weight:400;line-height:1;color:var(--verde-claro);font-variant-numeric:lining-nums}
+  .secoes h4{font-size:20px;line-height:1.3;color:var(--floresta);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.2em;transition:text-decoration-color .2s}
+  .secoes a:hover h4{text-decoration-color:currentColor}
+  .secoes p{font-size:16px;color:var(--suave)}
   .abertas{margin-top:28px;max-width:44em;font-size:16px;color:var(--suave)}
   .abertas b{color:var(--floresta)}
 
   /* PAINEL */
-  .painel-sec{background:var(--nevoa)}
+  .painel-sec{background:var(--nevoa);border-top:1px solid var(--borda)} /* a faixa das dimensões, acima, tem o mesmo fundo */
   #painel-app{margin-top:32px;min-height:640px}
   .painel-externo{margin-top:28px;font-size:15px;color:var(--suave)}
 
@@ -125,8 +129,8 @@
     .creditos{grid-template-columns:1fr;gap:24px}
     nav ul{display:none}
   }
-  @media (max-width:700px){
-    .secoes{columns:1}
+  @media (max-width:760px){
+    .grupos-dimensoes{grid-template-columns:1fr;gap:32px}
   }
   @media (max-width:560px){
     .hero .wrap{padding:48px 20px 56px}
@@ -154,6 +158,7 @@
       <p class="contexto">Dissertação do PROFIAP na UFRA, campus Tomé-Açu</p>
       <h1>As Vozes dos Estudantes</h1>
       <p class="autora">por Stéfani Cristina Iijima Nobumasa</p>
+      <p class="objetivo">Painel de consulta dos dados da dissertação: as respostas dos estudantes sobre permanência e PNAES, com filtros por curso, turno, renda e PNAES.</p>
       <div class="acoes">
         <a class="btn" href="#painel">Explorar o painel</a>
         <a class="link-claro" href="#pesquisa">Sobre a pesquisa</a>
@@ -178,19 +183,29 @@
   </div>
 </section>
 
-<section id="secoes" style="padding-top:0">
+<section id="secoes" class="faixa">
   <div class="wrap">
     <h2>Sete dimensões da permanência</h2>
     <p class="intro">O painel segue a mesma estrutura do questionário aplicado: do perfil de quem responde às percepções sobre pertencimento, currículo e a decisão de continuar. Escolha uma dimensão para abri-la no painel.</p>
-    <ol class="secoes">
-      <li class="revelar"><a href="?aba=perfil#painel" data-aba="perfil"><span class="n">1</span><h3>Perfil sociodemográfico e acadêmico</h3><p>Curso, turno, semestre, origem escolar, moradia e deslocamento.</p></a></li>
-      <li class="revelar"><a href="?aba=socio#painel" data-aba="socio"><span class="n">2</span><h3>Perfil socioeconômico</h3><p>Cor/raça, forma de ingresso, trabalho, renda e meios de subsistência.</p></a></li>
-      <li class="revelar"><a href="?aba=pnaes#painel" data-aba="pnaes"><span class="n">3</span><h3>Conhecimento e acesso ao PNAES</h3><p>Quem conhece, quem recebe, quais modalidades e como soube do programa.</p></a></li>
-      <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">4</span><h3>Autoeficácia acadêmica</h3><p>Confiança para lidar com dificuldades e obter bom desempenho.</p></a></li>
-      <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">5</span><h3>Senso de pertencimento</h3><p>Sentir-se acolhido(a) e valorizado(a) na universidade.</p></a></li>
-      <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">6</span><h3>Relevância curricular</h3><p>Relação do curso com os objetivos e as práticas pedagógicas.</p></a></li>
-      <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">7</span><h3>Intenção de persistência</h3><p>Pensar em abandonar, decidir permanecer e o papel dos auxílios.</p></a></li>
-    </ol>
+    <div class="grupos-dimensoes">
+      <div class="grupo-dimensoes">
+        <h3>Perfil e PNAES</h3>
+        <ol class="secoes">
+          <li class="revelar"><a href="?aba=perfil#painel" data-aba="perfil"><span class="n">1</span><h4>Perfil sociodemográfico e acadêmico</h4><p>Curso, turno, semestre, origem escolar, moradia e deslocamento.</p></a></li>
+          <li class="revelar"><a href="?aba=socio#painel" data-aba="socio"><span class="n">2</span><h4>Perfil socioeconômico</h4><p>Cor/raça, forma de ingresso, trabalho, renda e meios de subsistência.</p></a></li>
+          <li class="revelar"><a href="?aba=pnaes#painel" data-aba="pnaes"><span class="n">3</span><h4>Conhecimento e acesso ao PNAES</h4><p>Quem conhece, quem recebe, quais modalidades e como soube do programa.</p></a></li>
+        </ol>
+      </div>
+      <div class="grupo-dimensoes">
+        <h3>Percepções</h3>
+        <ol class="secoes" start="4">
+          <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">4</span><h4>Autoeficácia acadêmica</h4><p>Confiança para lidar com dificuldades e obter bom desempenho.</p></a></li>
+          <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">5</span><h4>Senso de pertencimento</h4><p>Sentir-se acolhido(a) e valorizado(a) na universidade.</p></a></li>
+          <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">6</span><h4>Relevância curricular</h4><p>Relação do curso com os objetivos e as práticas pedagógicas.</p></a></li>
+          <li class="revelar"><a href="?aba=percepcoes#painel" data-aba="percepcoes"><span class="n">7</span><h4>Intenção de persistência</h4><p>Pensar em abandonar, decidir permanecer e o papel dos auxílios.</p></a></li>
+        </ol>
+      </div>
+    </div>
     <p class="abertas revelar"><b>Respostas abertas.</b> O painel também reúne os relatos dos estudantes em texto livre, apresentados sem vínculo com o perfil de quem escreveu. <a href="?aba=abertas#painel" data-aba="abertas">Ler os relatos</a>.</p>
   </div>
 </section>
@@ -235,8 +250,8 @@
 
     <div class="creditos">
       <div class="revelar"><p class="nome">Stéfani Cristina Iijima Nobumasa</p><p class="papel">Autora</p><p><a href="mailto:fanynobumasa@gmail.com">fanynobumasa@gmail.com</a><br><a href="http://lattes.cnpq.br/6325454597592505" target="_blank" rel="noopener">Currículo Lattes</a></p></div>
-      <div class="revelar"><p class="nome">Prof.ª Dr.ª Jamille Carla Oliveira Araújo</p><p class="papel">Orientadora</p><p>Mestrado Profissional em Administração Pública</p></div>
-      <div class="revelar"><p class="nome">PROFIAP</p><p class="papel">Programa</p><p>Unidade de análise: UFRA, campus Tomé-Açu</p></div>
+      <div class="revelar"><p class="nome">Prof.ª Dr.ª Jamille Carla Oliveira Araújo</p><p class="papel">Orientadora</p></div>
+      <div class="revelar"><p class="nome">PROFIAP</p><p class="papel">Programa</p><p>Mestrado Profissional em Administração Pública</p><p>Unidade de análise: UFRA, campus Tomé-Açu</p></div>
     </div>
   </div>
 </section>
