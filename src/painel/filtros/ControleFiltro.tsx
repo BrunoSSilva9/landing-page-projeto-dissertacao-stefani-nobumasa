@@ -50,7 +50,11 @@ export default function ControleFiltro({
 
   const ativo = selecionadas.length > 0;
   return (
-    <div ref={caixa} className="pn-controle">
+    <div
+      ref={caixa} className="pn-controle"
+      // Tab para fora do controle fecha o painel, sem prender o foco
+      onBlur={(ev) => { if (aberto && ev.relatedTarget && !caixa.current?.contains(ev.relatedTarget as Node)) aoFechar(); }}
+    >
       <button
         ref={botao} type="button" className={'pn-controle-botao' + (ativo ? ' ativo' : '')}
         aria-expanded={aberto} aria-controls={id} onClick={aberto ? aoFechar : aoAbrir}

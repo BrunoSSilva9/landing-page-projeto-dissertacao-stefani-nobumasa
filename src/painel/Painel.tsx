@@ -74,7 +74,7 @@ export default function Painel({ dados }: { dados: Dados }) {
   const idx = useMemo(() => indicesDoRecorte(dados, selecao), [dados, selecao]);
   const n = tamanhoRecorte(dados, idx);
   const aba = abas.find((a) => a.id === abaId)!;
-  const comFiltros = aba.id !== 'abertas';
+  const mostraFiltros = aba.id !== 'abertas';
   const respondido = (g: Grafico) => g.tipo !== 'afirmacoes' && !!g.respondidaPor && selecao[g.respondidaPor].length === 1;
   const visiveis = aba.graficos.filter((g) => !respondido(g));
   const ocultos = DIMENSOES.filter((dim) => aba.graficos.some((g) => respondido(g) && g.tipo !== 'afirmacoes' && g.respondidaPor === dim));
@@ -138,7 +138,7 @@ export default function Painel({ dados }: { dados: Dados }) {
 
   return (
     <div className="pn-painel">
-      {comFiltros && (
+      {mostraFiltros && (
         <div className="pn-topo">
           <div className="pn-filtros-linha">
             <Filtros
@@ -150,7 +150,7 @@ export default function Painel({ dados }: { dados: Dados }) {
         </div>
       )}
 
-      {comFiltros && (
+      {mostraFiltros && (
         <div className="pn-cabeca">
           <p className="pn-frase" aria-live="polite">{descreverRecorte(selecao, n)}</p>
           <Indicadores selecao={selecao} recorte={calcularIndicadores(dados, idx)} todos={indTodos} comFiltro={comFiltro} />
@@ -170,7 +170,7 @@ export default function Painel({ dados }: { dados: Dados }) {
       </div>
 
       <div id="pn-conteudo" role="tabpanel" aria-labelledby={`aba-${abaId}`} className="pn-conteudo">
-        {!comFiltros ? (
+        {!mostraFiltros ? (
           abertas ? <Abertas abertas={abertas} />
             : erroAbertas ? <p className="pn-aviso" role="alert">Não foi possível carregar as respostas abertas. Recarregue a página.</p>
             : <p className="pn-aviso" role="status">Carregando as respostas…</p>
@@ -180,7 +180,16 @@ export default function Painel({ dados }: { dados: Dados }) {
           <div className="pn-aviso" role="status"><p>Grupo pequeno demais para mostrar com segurança: menos de {LIMITE_PEQUENO} pessoas. Tire algum filtro para ver os dados.</p>{botaoLimpar}</div>
         ) : (
           <>
-            {ocultos.map((dim) => <p key={dim} className="pn-oculto">{OCULTOS[dim]}</p>)}
+            <div className="pn-conteudo-topo">
+              {ocultos.length > 0 && <div>{ocultos.map((dim) => <p key={dim} className="pn-oculto">{OCULTOS[dim]}</p>)}</div>}
+              {visiveis.some((g) => g.tipo !== 'afirmacoes') && (
+                <ul className="pn-legenda-recorte" aria-label="Legenda dos gráficos">
+                  <li><span className="pn-amostra-barra" aria-hidden="true" />{comFiltro ? `Este recorte (${n.toLocaleString('pt-BR')})` : `Todos os participantes (${totalGeral.toLocaleString('pt-BR')})`}</li>
+                  {comFiltro && <li><span className="pn-amostra-ref" aria-hidden="true" />{`Todos os participantes (${totalGeral.toLocaleString('pt-BR')})`}</li>}
+                  <li><span className="pn-amostra-barra destaque" aria-hidden="true" />Maior resultado do gráfico</li>
+                </ul>
+              )}
+            </div>
             <div className={`pn-grade pn-grade-${aba.colunas ?? 3}`}>
               {visiveis.map((g, i) => (
                 <div

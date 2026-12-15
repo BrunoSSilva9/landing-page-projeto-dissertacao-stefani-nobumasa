@@ -1,7 +1,7 @@
 # Painel em formato de relatório: design
 
 Data: 15/12/2026
-Situação: aguardando aprovação
+Situação: aprovado em 15/12/2026, com o açaí no maior resultado
 Mockup: https://claude.ai/artifact/BAdYmUeqZFAkeLs2fqRsQ1 (computador com o filtro de curso aberto, celular e gaveta de filtros)
 
 ## 1. Problema
@@ -74,10 +74,15 @@ aparecer sem esforço.
   os participantes, e o texto "todos: 53%" sob a barra, alinhado à direita. Legenda única acima da grade: "▮ Este
   recorte (38)" e "┃ Todos os participantes (417)". Sem filtro, nem traço nem legenda.
 - Barra de 0%: só o trilho, sem o toco de 2 px. O valor aparece em cinza.
+- **Maior resultado em açaí** (pedido na aprovação, 15/12): em cada gráfico de contagem, a barra de maior porcentagem
+  (e as empatadas com ela) fica em açaí (#6A2A5C). Com base pequena (menos de 10), sem destaque. Nas taxas continua a
+  regra de antes: o grupo mais alto com n ≥ 10, sem empate. A legenda acima da grade traz "Maior resultado do
+  gráfico". Nas afirmações o açaí continua sendo "discorda".
 - **Largura por gráfico:** grade de 3 colunas a partir de 1100 px, 2 colunas de 700 a 1099 px, 1 coluna abaixo disso.
   Gráficos com muitas categorias (moradia, subsistência, modalidades) ocupam 2 colunas e quebram as barras em duas
   colunas internas.
-- Taxas: continuam com o traço da média do recorte e o destaque em açaí. Não ganham a marca de "todos", para não
+- Taxas: continuam com o traço da média do recorte (agora tracejado, para não se confundir com o traço cheio de
+  "todos") e o destaque em açaí. Não ganham a marca de "todos", para não
   haver dois traços na mesma barra. A leitura calculada diz a média de todos quando há filtro.
 - Afirmações: escala divergente igual à atual, em largura total. Ao lado de "concorda", o texto "todos: X%".
 - "Ver como tabela" troca o desenho por uma tabela visível (Categoria, Recorte, %, Todos %). A tabela oculta para leitor

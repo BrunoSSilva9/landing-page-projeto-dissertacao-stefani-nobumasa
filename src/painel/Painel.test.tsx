@@ -96,6 +96,16 @@ describe('controles de filtro', () => {
     expect(botao(/^Renda/)).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('Tab percorre as opções e, ao sair do controle, fecha o painel', async () => {
+    render(<Painel dados={dados} />);
+    await userEvent.click(botao(/^PNAES|^Recebe/));
+    await userEvent.tab();
+    expect(screen.getByRole('checkbox', { name: 'Sim' })).toHaveFocus();
+    await userEvent.tab();
+    await userEvent.tab(); // "Sim e não" está desativado sem filtro: sai do controle
+    expect(botao(/^Recebe/)).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('o botão aponta para o grupo de opções que controla', async () => {
     render(<Painel dados={dados} />);
     await userEvent.click(botao(/^Curso/));
