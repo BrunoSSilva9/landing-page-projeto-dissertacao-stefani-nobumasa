@@ -9,7 +9,7 @@ import Abertas from './Abertas';
 import Indicadores from './Indicadores';
 import Filtros from './filtros/Filtros';
 import ResumoRecorte from './filtros/ResumoRecorte';
-import GraficoAfirmacoes from './graficos/GraficoAfirmacoes';
+import GraficoAfirmacoes, { pctConcorda } from './graficos/GraficoAfirmacoes';
 import GraficoBarras from './graficos/GraficoBarras';
 import { textoBase, textoLeitura } from './graficos/estilo';
 import { descreverRecorte } from './leitura';
@@ -17,6 +17,14 @@ import { usaCelular } from './usaCelular';
 import './painel.css';
 
 const DIMENSOES: Dimensao[] = ['curso', 'turno', 'renda', 'pnaes'];
+
+/** Por que um gráfico sumiu: o filtro dessa dimensão já responde a pergunta. */
+const OCULTOS: Record<Dimensao, string> = {
+  curso: 'O gráfico de curso está oculto: o filtro já escolhe um só curso.',
+  turno: 'O gráfico de turno está oculto: o filtro já escolhe um só turno.',
+  renda: 'O gráfico de renda está oculto: o filtro já escolhe uma só faixa de renda.',
+  pnaes: 'Os gráficos de quem recebe ou recebeu PNAES estão ocultos: o filtro de PNAES já responde a essa pergunta.',
+};
 
 function lerUrl(d: Dados): { selecao: Selecao; aba: string } {
   const p = new URLSearchParams(window.location.search);
@@ -67,8 +75,9 @@ export default function Painel({ dados }: { dados: Dados }) {
   const n = tamanhoRecorte(dados, idx);
   const aba = abas.find((a) => a.id === abaId)!;
   const comFiltros = aba.id !== 'abertas';
-  const respondido = (g: Grafico) => g.tipo === 'taxa' && !!g.respondidaPor && selecao[g.respondidaPor].length === 1;
+  const respondido = (g: Grafico) => g.tipo !== 'afirmacoes' && !!g.respondidaPor && selecao[g.respondidaPor].length === 1;
   const visiveis = aba.graficos.filter((g) => !respondido(g));
+  const ocultos = DIMENSOES.filter((dim) => aba.graficos.some((g) => respondido(g) && g.tipo !== 'afirmacoes' && g.respondidaPor === dim));
   const todos = useMemo(() => todosIndices(dados), [dados]);
   const comFiltro = temFiltro(selecao);
   const indTodos = useMemo(() => calcularIndicadores(dados, todos), [dados, todos]);
@@ -102,7 +111,7 @@ export default function Painel({ dados }: { dados: Dados }) {
             key={g.id + i} titulo={g.titulo} formato="numero"
             itens={dist.itens.map((it, j) => (ref ? { ...it, referencia: ref[j].pct } : it))}
             destaque={dist.itens.filter((_, j) => topo[j]).map((it) => it.rotulo)}
-            leitura={textoBase(dist) || undefined}
+            leitura={textoBase(dist) || undefined} colunas={g.colunas}
           />
         );
       }
@@ -118,8 +127,12 @@ export default function Painel({ dados }: { dados: Dados }) {
           />
         );
       }
-      case 'afirmacoes':
-        return <div key="afirm" className="pn-largura-total"><GraficoAfirmacoes titulo={g.titulo} itens={calcularAfirmacoes(dados, idx)} /></div>;
+      case 'afirmacoes': {
+        const ref = comFiltro
+          ? Object.fromEntries(calcularAfirmacoes(dados, todos).map((a) => [a.id, pctConcorda(a.valores)]))
+          : undefined;
+        return <GraficoAfirmacoes titulo={g.titulo} itens={calcularAfirmacoes(dados, idx)} todos={ref} />;
+      }
     }
   };
 
@@ -167,12 +180,17 @@ export default function Painel({ dados }: { dados: Dados }) {
           <div className="pn-aviso" role="status"><p>Grupo pequeno demais para mostrar com segurança: menos de {LIMITE_PEQUENO} pessoas. Tire algum filtro para ver os dados.</p>{botaoLimpar}</div>
         ) : (
           <>
-            {visiveis.length < aba.graficos.length && (
-              <p className="pn-oculto">
-                Os gráficos de quem recebe ou recebeu PNAES estão ocultos: o filtro de PNAES já responde a essa pergunta.
-              </p>
-            )}
-            <div className="pn-grade">{visiveis.map(desenhar)}</div>
+            {ocultos.map((dim) => <p key={dim} className="pn-oculto">{OCULTOS[dim]}</p>)}
+            <div className={`pn-grade pn-grade-${aba.colunas ?? 3}`}>
+              {visiveis.map((g, i) => (
+                <div
+                  key={(g.tipo === 'afirmacoes' ? 'afirmacoes' : g.id) + i}
+                  className={'pn-celula' + (g.tipo === 'afirmacoes' ? ' pn-largura-total' : g.largura === 2 ? ' pn-larga' : '')}
+                >
+                  {desenhar(g, i)}
+                </div>
+              ))}
+            </div>
             <p className="pn-nota">
               Gráficos de contagem: % sobre todos do recorte, ou sobre quem respondeu quando cabe mais de uma opção.
               Taxas e afirmações: % sobre as respostas válidas. Amostra não probabilística.

@@ -270,6 +270,55 @@ describe('gráficos que o filtro já responde', () => {
   });
 });
 
+describe('contagens que o filtro já responde', () => {
+  const curso = 'Em que curso estão?';
+
+  it('com um só curso, o gráfico de curso some e o aviso diz por quê', () => {
+    history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o&aba=perfil');
+    render(<Painel dados={dados} />);
+    expect(screen.queryByRole('heading', { name: curso })).not.toBeInTheDocument();
+    expect(screen.getByText('O gráfico de curso está oculto: o filtro já escolhe um só curso.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Em que turno estudam?' })).toBeInTheDocument();
+  });
+
+  it('com dois cursos, o gráfico volta', () => {
+    history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o&curso=Ci%C3%AAncias+Cont%C3%A1beis&aba=perfil');
+    render(<Painel dados={dados} />);
+    expect(screen.getByRole('heading', { name: curso })).toBeInTheDocument();
+    expect(screen.queryByText(/está oculto/)).not.toBeInTheDocument();
+  });
+
+  it('turno e renda seguem a mesma regra', () => {
+    history.replaceState(null, '', '/?turno=Noturno&renda=At%C3%A9+R%24+1.621&aba=socio');
+    render(<Painel dados={dados} />);
+    expect(screen.queryByRole('heading', { name: 'Qual é a renda familiar mensal?' })).not.toBeInTheDocument();
+    expect(screen.getByText('O gráfico de renda está oculto: o filtro já escolhe uma só faixa de renda.')).toBeInTheDocument();
+  });
+});
+
+describe('grade de cartões', () => {
+  it('gráficos com muitas categorias ocupam duas colunas', () => {
+    history.replaceState(null, '', '/?aba=perfil');
+    render(<Painel dados={dados} />);
+    const celula = (t: string) => screen.getByRole('heading', { name: t }).closest('.pn-celula');
+    expect(celula('Com quem moram durante o curso?')).toHaveClass('pn-larga');
+    expect(celula('Em que turno estudam?')).not.toHaveClass('pn-larga');
+  });
+
+  it('a visão geral tem duas colunas; as outras abas, três', async () => {
+    render(<Painel dados={dados} />);
+    expect(document.querySelector('.pn-grade')).toHaveClass('pn-grade-2');
+    await userEvent.click(screen.getByRole('tab', { name: 'Perfil' }));
+    expect(document.querySelector('.pn-grade')).toHaveClass('pn-grade-3');
+  });
+
+  it('com filtro, as afirmações dizem quantos de todos concordam', () => {
+    history.replaceState(null, '', '/?turno=Noturno&aba=percepcoes');
+    render(<Painel dados={dados} />);
+    expect(screen.getAllByText(/^todos: \d+% concordam$/)).toHaveLength(8);
+  });
+});
+
 describe('abrir uma aba de fora do painel', () => {
   const abrir = (aba: string) => act(() => { window.dispatchEvent(new CustomEvent('painel:aba', { detail: aba })); });
 

@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import GraficoAfirmacoes from './GraficoAfirmacoes';
 import GraficoBarras from './GraficoBarras';
@@ -300,3 +301,45 @@ describe('GraficoAfirmacoes', () => {
   });
 });
 
+
+describe('CartaoGrafico: ver como tabela', () => {
+  const itens = [{ rotulo: 'Com os pais', valor: 17, pct: 45, referencia: 53 }];
+
+  it('o botão troca o desenho por uma tabela visível, e volta', async () => {
+    const { container } = render(<GraficoBarras titulo="Moradia" formato="numero" itens={itens} />);
+    expect(screen.getByRole('table', { name: 'Moradia' }).parentElement).toHaveClass('pn-sr');
+    await userEvent.click(screen.getByRole('button', { name: 'Ver como tabela' }));
+    expect(container.querySelector('.pn-barras')).toBeNull();
+    const tabela = screen.getByRole('table', { name: 'Moradia' });
+    expect(tabela.parentElement).toHaveClass('pn-tabela');
+    expect(tabela).toHaveTextContent('Com os pais1745%53%');
+    await userEvent.click(screen.getByRole('button', { name: 'Ver como gráfico' }));
+    expect(container.querySelector('.pn-barras')).not.toBeNull();
+  });
+
+  it('o título continua sendo o cabeçalho do cartão', () => {
+    render(<GraficoBarras titulo="Moradia" formato="numero" itens={itens} />);
+    expect(screen.getByRole('heading', { name: 'Moradia' }).closest('figure')).toHaveClass('pn-grafico');
+  });
+
+  it('duas colunas internas para gráficos com muitas categorias', () => {
+    const { container } = render(<GraficoBarras titulo="t" formato="numero" itens={itens} colunas={2} />);
+    expect(container.querySelector('.pn-barras')).toHaveClass('pn-barras-2');
+  });
+});
+
+describe('GraficoAfirmacoes: comparação com todos', () => {
+  const item = { id: 's5_a', rotulo: 'S5 · A', valores: { Concorda: 30, Neutro: 6, Discorda: 4, 'Não informado': 0 } };
+
+  it('com referência, diz quantos de todos concordam, também na tabela', () => {
+    render(<GraficoAfirmacoes itens={[item]} todos={{ s5_a: 82 }} />);
+    expect(screen.getByText('todos: 82% concordam')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toHaveTextContent('Todos: concordam (%)');
+    expect(screen.getByRole('table')).toHaveTextContent('3064082%');
+  });
+
+  it('sem referência, nada muda', () => {
+    render(<GraficoAfirmacoes itens={[item]} />);
+    expect(document.body.textContent).not.toContain('todos:');
+  });
+});

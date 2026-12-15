@@ -1,12 +1,12 @@
-type Props = { titulo: string; colunas: string[]; linhas: (string | number)[][] };
+type Props = { titulo: string; colunas: string[]; linhas: (string | number)[][]; visivel?: boolean };
 
-/** Tabela visualmente oculta, lida por leitores de tela, com os mesmos números do gráfico.
+/** Tabela com os mesmos números do gráfico. Oculta (só leitores de tela) ou, com `visivel`, no lugar do desenho.
  *  O recorte fica no <div>: num <table> o clip/overflow não contém o conteúdo e alarga a página. */
-export default function TabelaAcessivel({ titulo, colunas, linhas }: Props) {
+export default function TabelaAcessivel({ titulo, colunas, linhas, visivel = false }: Props) {
   return (
-    <div className="pn-sr">
+    <div className={visivel ? 'pn-tabela' : 'pn-sr'}>
       <table>
-        <caption>{titulo}</caption>
+        <caption className={visivel ? 'pn-sr' : undefined}>{titulo}</caption>
         <thead>
           <tr>{colunas.map((c) => <th key={c} scope="col">{c}</th>)}</tr>
         </thead>

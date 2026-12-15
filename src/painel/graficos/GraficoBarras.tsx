@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { formatar } from './estilo';
-import TabelaAcessivel from './TabelaAcessivel';
+import CartaoGrafico from './CartaoGrafico';
 
 export type ItemBarra = {
   rotulo: string;
@@ -21,13 +21,15 @@ type Props = {
   destaque?: string | string[] | null;
   /** frase calculada sob a pergunta */
   leitura?: string;
+  /** gráficos com muitas categorias quebram as barras em duas colunas */
+  colunas?: 1 | 2;
 };
 
 /**
  * Barras em HTML. Rótulo e valor numa linha, a barra embaixo.
  * --p é a fração da trilha ocupada pela barra; --m, a posição da média; --r, a de todos os participantes.
  */
-export default function GraficoBarras({ titulo, itens, formato, media = null, destaque = null, leitura }: Props) {
+export default function GraficoBarras({ titulo, itens, formato, media = null, destaque = null, leitura, colunas = 1 }: Props) {
   const comPct = itens.some((i) => typeof i.pct === 'number');
   const comRef = itens.some((i) => typeof i.referencia === 'number');
   // Porcentagem vai de 0 a 100: escalar pelo maior valor faria 63% parecer o dobro de 41%,
@@ -46,12 +48,21 @@ export default function GraficoBarras({ titulo, itens, formato, media = null, de
       ? <><b>{i.pct}%</b> ({formatar(i.valor, formato)})</>
       : <b>{formatar(i.valor, formato)}</b>;
 
-  return (
-    <figure className="pn-grafico">
-      <h3>{titulo}</h3>
-      {leitura && <p className="pn-leitura">{leitura}</p>}
+  const tabela = {
+    colunas: comPct ? ['Categoria', 'Pessoas', '%', ...(comRef ? ['Todos (%)'] : [])] : ['Categoria', 'Valor'],
+    linhas: itens.map((i) =>
+      comPct
+        ? [
+          i.rotulo, formatar(i.valor, formato), typeof i.pct === 'number' ? `${i.pct}%` : '—',
+          ...(comRef ? [typeof i.referencia === 'number' ? `${i.referencia}%` : '—'] : []),
+        ]
+        : [i.rotulo, formatar(i.valor, formato) + (i.pequeno ? ' (n < 10)' : '')],
+    ),
+  };
 
-      <ul className="pn-barras" aria-hidden="true">
+  return (
+    <CartaoGrafico titulo={titulo} leitura={leitura} colunas={tabela.colunas} linhas={tabela.linhas}>
+      <ul className={'pn-barras' + (colunas === 2 ? ' pn-barras-2' : '')} aria-hidden="true">
         {itens.map((i) => {
           const f = fracao(i);
           return (
@@ -77,18 +88,6 @@ export default function GraficoBarras({ titulo, itens, formato, media = null, de
       </ul>
 
       {temPequeno && <p className="pn-nota-pequeno">Barras hachuradas: grupo com menos de 10 respostas, leia com cautela.</p>}
-      <TabelaAcessivel
-        titulo={titulo}
-        colunas={comPct ? ['Categoria', 'Pessoas', '%', ...(comRef ? ['Todos (%)'] : [])] : ['Categoria', 'Valor']}
-        linhas={itens.map((i) =>
-          comPct
-            ? [
-              i.rotulo, formatar(i.valor, formato), typeof i.pct === 'number' ? `${i.pct}%` : '—',
-              ...(comRef ? [typeof i.referencia === 'number' ? `${i.referencia}%` : '—'] : []),
-            ]
-            : [i.rotulo, formatar(i.valor, formato) + (i.pequeno ? ' (n < 10)' : '')],
-        )}
-      />
-    </figure>
+    </CartaoGrafico>
   );
 }
