@@ -57,3 +57,22 @@ describe('dimensões', () => {
     expect(lerLanding().querySelector('style')!.textContent).toContain('.faixa{background:var(--nevoa)}');
   });
 });
+
+describe('créditos', () => {
+  const bloco = (nome: string) =>
+    [...lerLanding().querySelectorAll('.creditos > div')].find((d) => d.querySelector('.nome')!.textContent === nome)!;
+  const textos = (d: Element) => [...d.querySelectorAll('p')].map((p) => p.textContent);
+
+  it('o mestrado fica no bloco do PROFIAP', () => {
+    expect(textos(bloco('Prof.ª Dr.ª Jamille Carla Oliveira Araújo'))).toEqual([
+      'Prof.ª Dr.ª Jamille Carla Oliveira Araújo',
+      'Orientadora',
+    ]);
+    expect(textos(bloco('PROFIAP'))).toEqual([
+      'PROFIAP',
+      'Programa',
+      'Mestrado Profissional em Administração Pública',
+      'Unidade de análise: UFRA, campus Tomé-Açu',
+    ]);
+  });
+});
