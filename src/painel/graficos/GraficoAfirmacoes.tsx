@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import TabelaAcessivel from './TabelaAcessivel';
+import CartaoGrafico from './CartaoGrafico';
 
 type Categoria = 'Concorda' | 'Neutro' | 'Discorda' | 'Não informado';
 export type ItemAfirmacao = { id: string; rotulo: string; valores: Record<Categoria, number> };
@@ -22,7 +22,7 @@ const secaoDe = (id: string) => SECOES.find((s) => id.startsWith(s.prefixo + '_'
 
 const largura = (w: number) => ({ '--w': w }) as CSSProperties;
 
-function Linha({ item }: { item: ItemAfirmacao }) {
+function Linha({ item, todos }: { item: ItemAfirmacao; todos?: number | null }) {
   const { Concorda: c, Neutro: n, Discorda: d, 'Não informado': semResposta } = item.valores;
   const validas = c + n + d;
   const rotulo = semCodigo(item.rotulo);
@@ -50,20 +50,41 @@ function Linha({ item }: { item: ItemAfirmacao }) {
         </span>
         <span className="pn-lado pn-lado-concorda">{Math.round(pc)}%</span>
       </span>
+      {typeof todos === 'number' && <span className="pn-todos-afirmacao">todos: {todos}% concordam</span>}
       {semResposta > 0 && <span className="pn-sem-respostas">{semResposta.toLocaleString('pt-BR')} sem resposta</span>}
     </li>
   );
 }
 
-export default function GraficoAfirmacoes({ itens, titulo = 'Quanto concordam com cada afirmação?' }: { itens: ItemAfirmacao[]; titulo?: string }) {
+/** Porcentagem de quem concorda entre as respostas válidas; null sem respostas. */
+export function pctConcorda(v: Record<Categoria, number>): number | null {
+  const validas = v.Concorda + v.Neutro + v.Discorda;
+  return validas > 0 ? Math.round((100 * v.Concorda) / validas) : null;
+}
+
+type Props = {
+  itens: ItemAfirmacao[];
+  titulo?: string;
+  /** % de todos os participantes que concordam, por id; ausente quando o recorte já é todos */
+  todos?: Record<string, number | null>;
+};
+
+export default function GraficoAfirmacoes({ itens, titulo = 'Quanto concordam com cada afirmação?', todos }: Props) {
   const grupos = SECOES.map((s) => ({ ...s, itens: itens.filter((i) => i.id.startsWith(s.prefixo + '_')) }))
     .filter((g) => g.itens.length > 0);
   const soltos = itens.filter((i) => !SECOES.some((s) => i.id.startsWith(s.prefixo + '_')));
+  const linha = (i: ItemAfirmacao) => <Linha key={i.id} item={i} todos={todos?.[i.id]} />;
 
   return (
-    <figure className="pn-grafico pn-afirmacoes">
-      <h3>{titulo}</h3>
-      <p className="pn-leitura">Porcentagens de quem respondeu. Discorda à esquerda do eixo, concorda à direita; neutro fica dividido sobre o eixo.</p>
+    <CartaoGrafico
+      titulo={titulo} className="pn-afirmacoes"
+      leitura="Porcentagens de quem respondeu. Discorda à esquerda do eixo, concorda à direita; neutro fica dividido sobre o eixo."
+      colunas={['Dimensão', 'Afirmação', ...COLUNAS, ...(todos ? ['Todos: concordam (%)'] : [])]}
+      linhas={itens.map((i) => [
+        secaoDe(i.id), semCodigo(i.rotulo), ...COLUNAS.map((c) => i.valores[c]),
+        ...(todos ? [typeof todos[i.id] === 'number' ? `${todos[i.id]}%` : '—'] : []),
+      ])}
+    >
       <div aria-hidden="true">
         <ul className="pn-legenda">
           <li><span className="pn-amostra pn-c-discorda" />Discorda</li>
@@ -73,16 +94,11 @@ export default function GraficoAfirmacoes({ itens, titulo = 'Quanto concordam co
         {grupos.map((g) => (
           <div key={g.prefixo} className="pn-secao-afirmacoes">
             <h4>{g.nome}</h4>
-            <ul className="pn-linhas">{g.itens.map((i) => <Linha key={i.id} item={i} />)}</ul>
+            <ul className="pn-linhas">{g.itens.map(linha)}</ul>
           </div>
         ))}
-        {soltos.length > 0 && <ul className="pn-linhas">{soltos.map((i) => <Linha key={i.id} item={i} />)}</ul>}
+        {soltos.length > 0 && <ul className="pn-linhas">{soltos.map(linha)}</ul>}
       </div>
-      <TabelaAcessivel
-        titulo={titulo}
-        colunas={['Dimensão', 'Afirmação', ...COLUNAS]}
-        linhas={itens.map((i) => [secaoDe(i.id), semCodigo(i.rotulo), ...COLUNAS.map((c) => i.valores[c])])}
-      />
-    </figure>
+    </CartaoGrafico>
   );
 }

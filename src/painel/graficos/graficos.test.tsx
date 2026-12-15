@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import GraficoAfirmacoes from './GraficoAfirmacoes';
 import GraficoBarras from './GraficoBarras';
@@ -74,8 +75,25 @@ describe('GraficoBarras: escala', () => {
 
 describe('GraficoBarras: contagem com porcentagem', () => {
   it('mostra a porcentagem e a contagem entre parênteses', () => {
-    render(<GraficoBarras titulo="Cor" formato="numero" itens={[{ rotulo: 'Parda', valor: 256, pct: 61 }]} />);
-    expect(screen.getByText('61% (256)')).toBeInTheDocument();
+    const { container } = render(<GraficoBarras titulo="Cor" formato="numero" itens={[{ rotulo: 'Parda', valor: 256, pct: 61 }]} />);
+    expect(container.querySelector('.pn-valor')).toHaveTextContent('61% (256)');
+  });
+
+  it('com porcentagem, a barra vai de 0 a 100%, não até a maior contagem', () => {
+    const { container } = render(
+      <GraficoBarras titulo="t" formato="numero" itens={[{ rotulo: 'A', valor: 200, pct: 60 }, { rotulo: 'B', valor: 100, pct: 30 }]} />,
+    );
+    const barras = container.querySelectorAll<HTMLElement>('.pn-barra');
+    expect(barras[0].style.getPropertyValue('--p')).toBe('0.6');
+    expect(barras[1].style.getPropertyValue('--p')).toBe('0.3');
+  });
+
+  it('categoria com zero não ganha barra; o valor fica apagado', () => {
+    const { container } = render(
+      <GraficoBarras titulo="t" formato="numero" itens={[{ rotulo: 'A', valor: 38, pct: 100 }, { rotulo: 'B', valor: 0, pct: 0 }]} />,
+    );
+    expect(container.querySelectorAll('.pn-barra')).toHaveLength(1);
+    expect(container.querySelectorAll('.pn-valor')[1]).toHaveClass('zero');
   });
 
   it('tabela acessível ganha a coluna de porcentagem', () => {
@@ -127,6 +145,44 @@ describe('GraficoBarras: média e destaque', () => {
   });
 });
 
+describe('GraficoBarras: referência de todos os participantes', () => {
+  const itens = [{ rotulo: 'Com os pais', valor: 17, pct: 45, referencia: 53 }, { rotulo: 'Sozinho(a)', valor: 4, pct: 11, referencia: 15 }];
+
+  it('traço na posição de todos e o texto "todos: X%"', () => {
+    const { container } = render(<GraficoBarras titulo="t" formato="numero" itens={itens} />);
+    const tracos = container.querySelectorAll<HTMLElement>('.pn-ref');
+    expect(tracos).toHaveLength(2);
+    expect(tracos[0].style.getPropertyValue('--r')).toBe('0.53');
+    expect(screen.getByText('todos: 53%')).toBeInTheDocument();
+  });
+
+  it('sem referência (recorte = todos) não há traço nem texto', () => {
+    const { container } = render(<GraficoBarras titulo="t" formato="numero" itens={[{ rotulo: 'A', valor: 17, pct: 45 }]} />);
+    expect(container.querySelector('.pn-ref')).toBeNull();
+    expect(document.body.textContent).not.toContain('todos:');
+  });
+
+  it('a tabela acessível ganha a coluna de todos', () => {
+    render(<GraficoBarras titulo="Moradia" formato="numero" itens={itens} />);
+    const tabela = screen.getByRole('table', { name: 'Moradia' });
+    expect(tabela).toHaveTextContent('Todos (%)');
+    expect(tabela).toHaveTextContent('Com os pais1745%53%');
+  });
+});
+
+describe('GraficoBarras: maior resultado em açaí', () => {
+  it('a lista de destaques marca cada barra apontada, inclusive empates', () => {
+    const { container } = render(
+      <GraficoBarras
+        titulo="t" formato="numero" destaque={['A', 'C']}
+        itens={[{ rotulo: 'A', valor: 4, pct: 40 }, { rotulo: 'B', valor: 2, pct: 20 }, { rotulo: 'C', valor: 4, pct: 40 }]}
+      />,
+    );
+    const barras = container.querySelectorAll('.pn-barra');
+    expect([...barras].map((b) => b.classList.contains('destaque'))).toEqual([true, false, true]);
+  });
+});
+
 describe('textoBase', () => {
   it('várias respostas: diz a base e que a soma passa de 100', () => {
     expect(textoBase({ base: 396, multipla: true })).toBe(
@@ -156,6 +212,9 @@ describe('textoLeitura', () => {
   });
   it('sem média não diz nada', () => {
     expect(textoLeitura({ media: null, maior: null })).toBe('');
+  });
+  it('com filtro, diz também a média de todos', () => {
+    expect(textoLeitura({ media: 59, maior: null }, 49)).toBe('Média do recorte: 59% (traço). Todos: 49%.');
   });
 });
 
@@ -242,3 +301,45 @@ describe('GraficoAfirmacoes', () => {
   });
 });
 
+
+describe('CartaoGrafico: ver como tabela', () => {
+  const itens = [{ rotulo: 'Com os pais', valor: 17, pct: 45, referencia: 53 }];
+
+  it('o botão troca o desenho por uma tabela visível, e volta', async () => {
+    const { container } = render(<GraficoBarras titulo="Moradia" formato="numero" itens={itens} />);
+    expect(screen.getByRole('table', { name: 'Moradia' }).parentElement).toHaveClass('pn-sr');
+    await userEvent.click(screen.getByRole('button', { name: 'Ver como tabela' }));
+    expect(container.querySelector('.pn-barras')).toBeNull();
+    const tabela = screen.getByRole('table', { name: 'Moradia' });
+    expect(tabela.parentElement).toHaveClass('pn-tabela');
+    expect(tabela).toHaveTextContent('Com os pais1745%53%');
+    await userEvent.click(screen.getByRole('button', { name: 'Ver como gráfico' }));
+    expect(container.querySelector('.pn-barras')).not.toBeNull();
+  });
+
+  it('o título continua sendo o cabeçalho do cartão', () => {
+    render(<GraficoBarras titulo="Moradia" formato="numero" itens={itens} />);
+    expect(screen.getByRole('heading', { name: 'Moradia' }).closest('figure')).toHaveClass('pn-grafico');
+  });
+
+  it('duas colunas internas para gráficos com muitas categorias', () => {
+    const { container } = render(<GraficoBarras titulo="t" formato="numero" itens={itens} colunas={2} />);
+    expect(container.querySelector('.pn-barras')).toHaveClass('pn-barras-2');
+  });
+});
+
+describe('GraficoAfirmacoes: comparação com todos', () => {
+  const item = { id: 's5_a', rotulo: 'S5 · A', valores: { Concorda: 30, Neutro: 6, Discorda: 4, 'Não informado': 0 } };
+
+  it('com referência, diz quantos de todos concordam, também na tabela', () => {
+    render(<GraficoAfirmacoes itens={[item]} todos={{ s5_a: 82 }} />);
+    expect(screen.getByText('todos: 82% concordam')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toHaveTextContent('Todos: concordam (%)');
+    expect(screen.getByRole('table')).toHaveTextContent('3064082%');
+  });
+
+  it('sem referência, nada muda', () => {
+    render(<GraficoAfirmacoes itens={[item]} />);
+    expect(document.body.textContent).not.toContain('todos:');
+  });
+});
