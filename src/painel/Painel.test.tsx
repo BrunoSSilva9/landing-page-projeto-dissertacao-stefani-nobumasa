@@ -12,6 +12,12 @@ const dados = semAbertas as unknown as Dados;
 
 beforeEach(() => history.replaceState(null, '', '/'));
 
+/** Os indicadores como [rótulo, valor, nota?], lidos da lista de definições. */
+function indicadores() {
+  return [...document.querySelectorAll('.pn-indicador')].map((el) =>
+    [...el.querySelectorAll('dt, dd')].map((x) => x.textContent));
+}
+
 /** Abre o controle do filtro (se fechado) e marca ou desmarca a opção. */
 async function escolher(filtro: string, opcao: string) {
   const botao = screen.getByRole('button', { name: new RegExp(`^${filtro}`) });
@@ -23,7 +29,7 @@ describe('filtros e recorte', () => {
   it('filtrar por Administração mostra n = 95', async () => {
     render(<Painel dados={dados} />);
     await escolher('Curso', 'Administração');
-    expect(screen.getByText(/Você está vendo 95 participantes/)).toBeInTheDocument();
+    expect(screen.getByText(/^95 participantes de Administração/)).toBeInTheDocument();
   });
 
   it('recorte pequeno esconde os gráficos', async () => {
@@ -32,7 +38,7 @@ describe('filtros e recorte', () => {
     expect(screen.getByText(/Grupo pequeno demais/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Em que curso estão?' })).not.toBeInTheDocument();
     await userEvent.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Limpar filtros' }));
-    expect(screen.getByText('Você está vendo 417 participantes.')).toBeInTheDocument();
+    expect(screen.getByText('Todos os 417 participantes')).toBeInTheDocument();
   });
 
   it('recorte vazio mostra mensagem própria, sem NaN', () => {
@@ -41,7 +47,7 @@ describe('filtros e recorte', () => {
     )!;
     history.replaceState(null, '', `/?curso=${encodeURIComponent(curso)}&turno=${encodeURIComponent('Não informado')}`);
     render(<Painel dados={dados} />);
-    expect(screen.getByText('Nenhum participante neste recorte.')).toBeInTheDocument();
+    expect(screen.getByText('Nenhum participante neste recorte')).toBeInTheDocument();
     expect(within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Limpar filtros' })).toBeInTheDocument();
     expect(document.body.textContent).not.toContain('NaN');
   });
@@ -112,7 +118,7 @@ describe('controles de filtro', () => {
     await escolher('Curso', 'Administração');
     await escolher('Turno', 'Noturno');
     await userEvent.click(botao(/^Redefinir/));
-    expect(screen.getByText('Você está vendo 417 participantes.')).toBeInTheDocument();
+    expect(screen.getByText('Todos os 417 participantes')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Redefinir' })).not.toBeInTheDocument();
   });
 
@@ -146,17 +152,44 @@ describe('abas', () => {
     render(<Painel dados={dados} />);
     await userEvent.click(screen.getByRole('tab', { name: 'Respostas abertas' }));
     expect(await screen.findByRole('searchbox', { name: 'Buscar nas respostas' })).toBeInTheDocument();
-    expect(screen.queryByText(/Você está vendo/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/participantes/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Curso/ })).not.toBeInTheDocument();
   });
 
-  it('a frase do recorte substitui a faixa de indicadores e traz os números do Looker', () => {
+  it('sem filtro, a frase fala de todos e os indicadores trazem os números do Looker, sem comparação', () => {
     render(<Painel dados={dados} />);
-    expect(screen.getByText('Você está vendo 417 participantes.')).toBeInTheDocument();
-    expect(screen.getByText(
-      '51% têm renda familiar de até R$ 1.621, 32% recebem ou receberam PNAES, 49% já pensaram em abandonar o curso e 90% pretendem concluir.',
-    )).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Indicadores do recorte' })).not.toBeInTheDocument();
+    expect(screen.getByText('Todos os 417 participantes')).toBeInTheDocument();
+    expect(indicadores()).toEqual([
+      ['Participantes no recorte', '417', 'todos os participantes'],
+      ['Recebem ou receberam PNAES', '32%'],
+      ['Já pensaram em abandonar o curso', '49%'],
+      ['Pretendem concluir o curso', '90%'],
+    ]);
+  });
+
+  it('com filtro, cada indicador compara o recorte com todos', () => {
+    history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o&renda=At%C3%A9+R%24+1.621');
+    render(<Painel dados={dados} />);
+    expect(screen.getByText('38 participantes de Administração, com renda familiar até R$ 1.621')).toBeInTheDocument();
+    expect(indicadores()).toEqual([
+      ['Participantes no recorte', '38', 'de 417 no total'],
+      ['Recebem ou receberam PNAES', '26%', 'todos: 32%'],
+      ['Já pensaram em abandonar o curso', '50%', 'todos: 49%'],
+      ['Pretendem concluir o curso', '97%', 'todos: 90%'],
+    ]);
+  });
+
+  it('o indicador que o filtro define não vira 100%', () => {
+    history.replaceState(null, '', '/?pnaes=Sim');
+    render(<Painel dados={dados} />);
+    expect(indicadores()[1]).toEqual(['Recebem ou receberam PNAES', 'definido pelo filtro']);
+  });
+
+  it('grupo pequeno só mostra o tamanho', () => {
+    history.replaceState(null, '', '/?turno=N%C3%A3o+informado');
+    render(<Painel dados={dados} />);
+    expect(indicadores()[0]).toEqual(['Participantes no recorte', '1', 'de 417 no total']);
+    expect(indicadores()[2]).toEqual(['Já pensaram em abandonar o curso', '—', 'grupo pequeno demais']);
   });
 
   it('gráfico de taxa traz a leitura calculada', () => {
@@ -219,7 +252,7 @@ describe('abrir uma aba de fora do painel', () => {
     render(<Painel dados={dados} />);
     abrir('pnaes');
     expect(screen.getByRole('tab', { name: 'PNAES', selected: true })).toBeInTheDocument();
-    expect(screen.getByText(/Você está vendo 95 participantes/)).toBeInTheDocument();
+    expect(screen.getByText(/^95 participantes de Administração/)).toBeInTheDocument();
     expect(decodeURIComponent(window.location.search)).toContain('aba=pnaes');
   });
 
@@ -240,7 +273,7 @@ describe('estado na URL', () => {
   it('lê filtro e aba da URL e ignora valores desconhecidos', () => {
     history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o&curso=Qualquer&aba=pnaes');
     render(<Painel dados={dados} />);
-    expect(screen.getByText(/Você está vendo 95 participantes/)).toBeInTheDocument();
+    expect(screen.getByText(/^95 participantes de Administração/)).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'PNAES', selected: true })).toBeInTheDocument();
   });
 

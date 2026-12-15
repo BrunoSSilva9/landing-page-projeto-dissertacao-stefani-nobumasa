@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   calcularAfirmacoes, calcularIndicadores, calcularTaxa, indicesDoRecorte,
-  distribuicao, LIMITE_PEQUENO, resumirTaxa, tamanhoRecorte, todosIndices,
+  distribuicao, LIMITE_PEQUENO, resumirTaxa, tamanhoRecorte, temFiltro, todosIndices,
 } from '../dados/agregacao';
 import type { Dados, Dimensao, PerguntaAberta, Selecao } from '../dados/tipos';
 import { abas, type Grafico } from './abas';
 import Abertas from './Abertas';
+import Indicadores from './Indicadores';
 import Filtros from './filtros/Filtros';
 import ResumoRecorte from './filtros/ResumoRecorte';
 import GraficoAfirmacoes from './graficos/GraficoAfirmacoes';
@@ -64,12 +65,14 @@ export default function Painel({ dados }: { dados: Dados }) {
 
   const idx = useMemo(() => indicesDoRecorte(dados, selecao), [dados, selecao]);
   const n = tamanhoRecorte(dados, idx);
-  const totalGeral = useMemo(() => tamanhoRecorte(dados, todosIndices(dados)), [dados]);
   const aba = abas.find((a) => a.id === abaId)!;
   const comFiltros = aba.id !== 'abertas';
   const respondido = (g: Grafico) => g.tipo === 'taxa' && !!g.respondidaPor && selecao[g.respondidaPor].length === 1;
   const visiveis = aba.graficos.filter((g) => !respondido(g));
-  const frase = descreverRecorte(selecao, calcularIndicadores(dados, idx));
+  const todos = useMemo(() => todosIndices(dados), [dados]);
+  const comFiltro = temFiltro(selecao);
+  const indTodos = useMemo(() => calcularIndicadores(dados, todos), [dados, todos]);
+  const totalGeral = indTodos.participantes;
   const botaoLimpar = <button type="button" className="pn-acao" onClick={() => limpar()}>Limpar filtros</button>;
 
   const alternar = (dim: Dimensao, opcao: string) =>
@@ -130,9 +133,9 @@ export default function Painel({ dados }: { dados: Dados }) {
       )}
 
       {comFiltros && (
-        <div className="pn-frase" aria-live="polite">
-          <p className="pn-frase-quem">{frase.quem}</p>
-          {frase.numeros && <p className="pn-frase-numeros">{frase.numeros}</p>}
+        <div className="pn-cabeca">
+          <p className="pn-frase" aria-live="polite">{descreverRecorte(selecao, n)}</p>
+          <Indicadores selecao={selecao} recorte={calcularIndicadores(dados, idx)} todos={indTodos} comFiltro={comFiltro} />
         </div>
       )}
 
