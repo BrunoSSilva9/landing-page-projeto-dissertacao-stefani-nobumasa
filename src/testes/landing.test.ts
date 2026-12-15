@@ -19,3 +19,41 @@ describe('hero', () => {
     expect(semFoto.textContent).not.toMatch(/\d/);
   });
 });
+
+describe('dimensões', () => {
+  const secao = () => lerLanding().querySelector('#secoes')!;
+
+  it('dois grupos com os nomes das abas', () => {
+    expect([...secao().querySelectorAll('.grupo-dimensoes h3')].map((h) => h.textContent)).toEqual([
+      'Perfil e PNAES',
+      'Percepções',
+    ]);
+  });
+
+  it('ordem de 1 a 7 e mesmas abas de hoje', () => {
+    const links = [...secao().querySelectorAll('.grupo-dimensoes a')];
+    expect(links.map((a) => a.querySelector('.n')!.textContent)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+    expect(links.map((a) => a.getAttribute('data-aba'))).toEqual([
+      'perfil', 'socio', 'pnaes', 'percepcoes', 'percepcoes', 'percepcoes', 'percepcoes',
+    ]);
+  });
+
+  it('títulos dos itens em h4', () => {
+    expect([...secao().querySelectorAll('h4')].map((h) => h.textContent)).toEqual([
+      'Perfil sociodemográfico e acadêmico',
+      'Perfil socioeconômico',
+      'Conhecimento e acesso ao PNAES',
+      'Autoeficácia acadêmica',
+      'Senso de pertencimento',
+      'Relevância curricular',
+      'Intenção de persistência',
+    ]);
+    expect(secao().querySelector('a h3')).toBeNull();
+  });
+
+  it('seção em faixa névoa, sem padding-top zerado', () => {
+    expect(secao().hasAttribute('style')).toBe(false);
+    expect(secao().classList.contains('faixa')).toBe(true);
+    expect(lerLanding().querySelector('style')!.textContent).toContain('.faixa{background:var(--nevoa)}');
+  });
+});
