@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   calcularAfirmacoes, calcularIndicadores, calcularTaxa, indicesDoRecorte,
-  distribuicao, LIMITE_PEQUENO, resumirTaxa, tamanhoRecorte, temFiltro, todosIndices,
+  distribuicao, LIMITE_PEQUENO, maiores, resumirTaxa, tamanhoRecorte, temFiltro, todosIndices,
 } from '../dados/agregacao';
 import type { Dados, Dimensao, PerguntaAberta, Selecao } from '../dados/tipos';
 import { abas, type Grafico } from './abas';
@@ -95,21 +95,26 @@ export default function Painel({ dados }: { dados: Dados }) {
     switch (g.tipo) {
       case 'contagem': {
         const dist = distribuicao(dados, g.id, idx);
+        const ref = comFiltro ? distribuicao(dados, g.id, todos).itens : null;
+        const topo = maiores(dist.itens.map((it) => it.pct));
         return (
           <GraficoBarras
             key={g.id + i} titulo={g.titulo} formato="numero"
-            itens={dist.itens} leitura={textoBase(dist) || undefined}
+            itens={dist.itens.map((it, j) => (ref ? { ...it, referencia: ref[j].pct } : it))}
+            destaque={dist.itens.filter((_, j) => topo[j]).map((it) => it.rotulo)}
+            leitura={textoBase(dist) || undefined}
           />
         );
       }
       case 'taxa': {
         const linhas = calcularTaxa(dados, g.id, idx);
         const resumo = resumirTaxa(linhas);
+        const mediaTodos = comFiltro ? resumirTaxa(calcularTaxa(dados, g.id, todos)).media : null;
         return (
           <GraficoBarras
             key={g.id} titulo={g.titulo} formato="percentual"
             itens={linhas.map((t) => ({ rotulo: t.rotulo, valor: t.pct, pequeno: t.den > 0 && t.pequeno }))}
-            media={resumo.media} destaque={resumo.maior?.rotulo ?? null} leitura={textoLeitura(resumo)}
+            media={resumo.media} destaque={resumo.maior?.rotulo ?? null} leitura={textoLeitura(resumo, mediaTodos)}
           />
         );
       }

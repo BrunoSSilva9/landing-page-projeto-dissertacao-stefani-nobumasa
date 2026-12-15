@@ -202,7 +202,8 @@ describe('porcentagem nas contagens', () => {
   it('resposta única mostra porcentagem sobre o recorte e a contagem', async () => {
     render(<Painel dados={dados} />);
     await userEvent.click(screen.getByRole('tab', { name: 'Socioeconômico' }));
-    expect(screen.getByText('61% (256)')).toBeInTheDocument(); // Parda: 256 de 417
+    const parda = screen.getAllByText('Parda')[0].closest('li')!;
+    expect(parda.querySelector('.pn-valor')).toHaveTextContent('61% (256)'); // Parda: 256 de 417
   });
 
   it('várias respostas diz a base de quem respondeu', async () => {
@@ -220,6 +221,31 @@ describe('porcentagem nas contagens', () => {
   it('a nota do rodapé explica as duas bases', () => {
     render(<Painel dados={dados} />);
     expect(screen.getByText(/sobre quem respondeu quando cabe mais de uma opção/)).toBeInTheDocument();
+  });
+});
+
+describe('comparação com todos e maior resultado', () => {
+  it('sem filtro, não há traço de todos; o maior resultado de cada contagem fica em açaí', async () => {
+    render(<Painel dados={dados} />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Perfil' }));
+    expect(document.querySelector('.pn-ref')).toBeNull();
+    const moradia = screen.getByRole('heading', { name: 'Com quem moram durante o curso?' }).closest('figure')!;
+    const destaques = [...moradia.querySelectorAll('li')].filter((li) => li.querySelector('.pn-barra.destaque'));
+    expect(destaques.map((li) => li.querySelector('.pn-rotulo')!.textContent)).toEqual(['Com os pais']);
+  });
+
+  it('com filtro, cada barra de contagem traz o valor de todos', async () => {
+    history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o&renda=At%C3%A9+R%24+1.621&aba=perfil');
+    render(<Painel dados={dados} />);
+    const moradia = screen.getByRole('heading', { name: 'Com quem moram durante o curso?' }).closest('figure')!;
+    expect(within(moradia).getByText('todos: 53%')).toBeInTheDocument();
+    expect(within(moradia).getAllByText(/^todos:/)).toHaveLength(6);
+  });
+
+  it('com filtro, a leitura das taxas diz a média de todos', () => {
+    history.replaceState(null, '', '/?turno=Noturno');
+    render(<Painel dados={dados} />);
+    expect(screen.getByText(/^Média do recorte: \d+% \(traço\)\..* Todos: 49%\.$/)).toBeInTheDocument();
   });
 });
 
