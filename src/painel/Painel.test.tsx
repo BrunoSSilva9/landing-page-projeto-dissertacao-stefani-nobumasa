@@ -12,26 +12,26 @@ const dados = semAbertas as unknown as Dados;
 
 beforeEach(() => history.replaceState(null, '', '/'));
 
+/** Abre o controle do filtro (se fechado) e marca ou desmarca a opção. */
+async function escolher(filtro: string, opcao: string) {
+  const botao = screen.getByRole('button', { name: new RegExp(`^${filtro}`) });
+  if (botao.getAttribute('aria-expanded') !== 'true') await userEvent.click(botao);
+  await userEvent.click(screen.getByRole('checkbox', { name: opcao }));
+}
+
 describe('filtros e recorte', () => {
   it('filtrar por Administração mostra n = 95', async () => {
     render(<Painel dados={dados} />);
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Administração' }));
+    await escolher('Curso', 'Administração');
     expect(screen.getByText(/Você está vendo 95 participantes/)).toBeInTheDocument();
   });
 
   it('recorte pequeno esconde os gráficos', async () => {
     render(<Painel dados={dados} />);
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Não informado' })); // turno com 1 pessoa
+    await escolher('Turno', 'Não informado'); // turno com 1 pessoa
     expect(screen.getByText(/Grupo pequeno demais/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Em que curso estão?' })).not.toBeInTheDocument();
     await userEvent.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Limpar filtros' }));
-    expect(screen.getByText('Você está vendo 417 participantes.')).toBeInTheDocument();
-  });
-
-  it('remover a etiqueta limpa o filtro', async () => {
-    render(<Painel dados={dados} />);
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Integral' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Remover filtro Integral' }));
     expect(screen.getByText('Você está vendo 417 participantes.')).toBeInTheDocument();
   });
 
@@ -44,6 +44,82 @@ describe('filtros e recorte', () => {
     expect(screen.getByText('Nenhum participante neste recorte.')).toBeInTheDocument();
     expect(within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Limpar filtros' })).toBeInTheDocument();
     expect(document.body.textContent).not.toContain('NaN');
+  });
+});
+
+describe('controles de filtro', () => {
+  const botao = (nome: RegExp) => screen.getByRole('button', { name: nome });
+
+  it('o botão diz o filtro e a seleção: Todos, a opção ou quantas', async () => {
+    render(<Painel dados={dados} />);
+    expect(botao(/^Curso/)).toHaveTextContent('CursoTodos');
+    await escolher('Curso', 'Administração');
+    expect(botao(/^Curso/)).toHaveTextContent('CursoAdministração');
+    await escolher('Curso', 'Ciências Contábeis');
+    expect(botao(/^Curso/)).toHaveTextContent('Curso2 cursos');
+  });
+
+  it('cada opção diz quantas pessoas traria, e abaixo de 10 não diz o número', async () => {
+    history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o&renda=At%C3%A9+R%24+1.621');
+    render(<Painel dados={dados} />);
+    await userEvent.click(botao(/^Curso/));
+    expect(screen.getByRole('checkbox', { name: 'Ciências Biológicas' })).toHaveAccessibleDescription('59 pessoas');
+    await userEvent.click(botao(/^Turno/));
+    expect(screen.getByRole('checkbox', { name: 'Integral' })).toHaveAccessibleDescription('0 pessoas');
+    history.replaceState(null, '', '/');
+  });
+
+  it('opção de grupo pequeno aparece como "menos de 10"', async () => {
+    render(<Painel dados={dados} />);
+    await userEvent.click(botao(/^Turno/));
+    expect(screen.getByRole('checkbox', { name: 'Não informado' })).toHaveAccessibleDescription('menos de 10 pessoas');
+  });
+
+  it('abrir um controle fecha o outro; Esc fecha e devolve o foco; clique fora fecha', async () => {
+    render(<Painel dados={dados} />);
+    await userEvent.click(botao(/^Curso/));
+    expect(botao(/^Curso/)).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(botao(/^Turno/));
+    expect(botao(/^Curso/)).toHaveAttribute('aria-expanded', 'false');
+    expect(botao(/^Turno/)).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Escape}');
+    expect(botao(/^Turno/)).toHaveAttribute('aria-expanded', 'false');
+    expect(botao(/^Turno/)).toHaveFocus();
+    await userEvent.click(botao(/^Renda/));
+    await userEvent.click(document.body);
+    expect(botao(/^Renda/)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('o botão aponta para o grupo de opções que controla', async () => {
+    render(<Painel dados={dados} />);
+    await userEvent.click(botao(/^Curso/));
+    const grupo = document.getElementById(botao(/^Curso/).getAttribute('aria-controls')!)!;
+    expect(within(grupo).getByRole('group', { name: 'Curso' })).toBeInTheDocument();
+  });
+
+  it('"Todos os cursos" limpa só o curso', async () => {
+    history.replaceState(null, '', '/?curso=Administra%C3%A7%C3%A3o&turno=Noturno');
+    render(<Painel dados={dados} />);
+    await userEvent.click(botao(/^Curso/));
+    await userEvent.click(screen.getByRole('button', { name: 'Todos os cursos' }));
+    expect(botao(/^Curso/)).toHaveTextContent('CursoTodos');
+    expect(botao(/^Turno/)).toHaveTextContent('TurnoNoturno');
+  });
+
+  it('Redefinir só aparece com filtro e limpa tudo', async () => {
+    render(<Painel dados={dados} />);
+    expect(screen.queryByRole('button', { name: 'Redefinir' })).not.toBeInTheDocument();
+    await escolher('Curso', 'Administração');
+    await escolher('Turno', 'Noturno');
+    await userEvent.click(botao(/^Redefinir/));
+    expect(screen.getByText('Você está vendo 417 participantes.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Redefinir' })).not.toBeInTheDocument();
+  });
+
+  it('no computador não há etiquetas de remover filtro', async () => {
+    render(<Painel dados={dados} />);
+    await escolher('Curso', 'Administração');
+    expect(screen.queryByRole('button', { name: 'Remover filtro Administração' })).not.toBeInTheDocument();
   });
 });
 
@@ -71,7 +147,7 @@ describe('abas', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Respostas abertas' }));
     expect(await screen.findByRole('searchbox', { name: 'Buscar nas respostas' })).toBeInTheDocument();
     expect(screen.queryByText(/Você está vendo/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('checkbox', { name: 'Administração' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Curso/ })).not.toBeInTheDocument();
   });
 
   it('a frase do recorte substitui a faixa de indicadores e traz os números do Looker', () => {
@@ -170,7 +246,7 @@ describe('estado na URL', () => {
 
   it('escreve o recorte na URL ao filtrar', async () => {
     render(<Painel dados={dados} />);
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Administração' }));
+    await escolher('Curso', 'Administração');
     expect(decodeURIComponent(window.location.search)).toContain('curso=Administração');
   });
 });
@@ -179,20 +255,46 @@ describe('no celular', () => {
   const original = window.matchMedia;
   afterEach(() => { window.matchMedia = original; });
 
-  it('a gaveta abre, fecha com Esc e devolve o foco ao botão', async () => {
+  const simular = () => {
     window.matchMedia = ((q: string) => ({
       matches: q.includes('max-width'), media: q, onchange: null,
       addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
     })) as unknown as typeof window.matchMedia;
+  };
+
+  it('a gaveta abre, fecha com Esc e devolve o foco ao botão', async () => {
+    simular();
     render(<Painel dados={dados} />);
     const botao = screen.getByRole('button', { name: /^Filtros/ });
     await userEvent.click(botao);
     expect(screen.getByRole('dialog', { name: 'Filtros' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Administração' }));
-    expect(screen.getByRole('button', { name: 'Ver 95 resultados' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver 95 participantes' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(botao).toHaveFocus();
-    expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filtros · 1' })).toBeInTheDocument();
+  });
+
+  it('a gaveta mostra um filtro por vez, em acordeão, com a contagem de cada opção', async () => {
+    simular();
+    render(<Painel dados={dados} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Filtros/ }));
+    const turno = screen.getByRole('button', { name: /^Turno/ });
+    expect(turno).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('checkbox', { name: 'Noturno' })).not.toBeInTheDocument();
+    await userEvent.click(turno);
+    expect(turno).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('checkbox', { name: 'Noturno' })).toHaveAccessibleDescription('255 pessoas');
+    expect(screen.getByRole('button', { name: /^Curso/ })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('a faixa fixa diz o tamanho do recorte, e a etiqueta tira o filtro', async () => {
+    simular();
+    history.replaceState(null, '', '/?turno=Integral');
+    render(<Painel dados={dados} />);
+    expect(document.querySelector('.pn-n')).toHaveTextContent('161 de 417 participantes');
+    await userEvent.click(screen.getByRole('button', { name: 'Remover filtro Integral' }));
+    expect(document.querySelector('.pn-n')).toHaveTextContent('417 de 417 participantes');
   });
 });

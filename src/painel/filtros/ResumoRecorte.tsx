@@ -3,28 +3,33 @@ import type { Dimensao, Selecao } from '../../dados/tipos';
 const DIMENSOES: Dimensao[] = ['curso', 'turno', 'renda', 'pnaes'];
 
 type Props = {
+  /** pessoas no recorte */
   n: number;
-  /** no celular a frase do recorte rola para fora da tela; a faixa fixa mantém o total */
-  mostrarTotal: boolean;
+  /** pessoas no total */
+  total: number;
   selecao: Selecao;
   aoRemover: (dimensao: Dimensao, opcao: string) => void;
 };
 
-export default function ResumoRecorte({ n, mostrarTotal, selecao, aoRemover }: Props) {
+/** Faixa fixa do celular: o tamanho do recorte e as etiquetas que tiram cada filtro. */
+export default function ResumoRecorte({ n, total, selecao, aoRemover }: Props) {
+  const etiquetas = DIMENSOES.flatMap((d) => selecao[d].map((o) => ({ d, o })));
   return (
     <div className="pn-resumo">
-      {mostrarTotal && <p className="pn-n">{n.toLocaleString('pt-BR')} {n === 1 ? 'participante' : 'participantes'}</p>}
-      <ul className="pn-etiquetas">
-        {DIMENSOES.flatMap((d) =>
-          selecao[d].map((o) => (
+      <p className="pn-n">
+        <b>{n.toLocaleString('pt-BR')}</b> de {total.toLocaleString('pt-BR')} {total === 1 ? 'participante' : 'participantes'}
+      </p>
+      {etiquetas.length > 0 && (
+        <ul className="pn-etiquetas">
+          {etiquetas.map(({ d, o }) => (
             <li key={d + o}>
               <button type="button" aria-label={`Remover filtro ${o}`} onClick={() => aoRemover(d, o)}>
                 {o} <span aria-hidden="true">×</span>
               </button>
             </li>
-          )),
-        )}
-      </ul>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

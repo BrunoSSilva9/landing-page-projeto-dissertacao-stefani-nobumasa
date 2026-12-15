@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   calcularAfirmacoes, calcularIndicadores, calcularTaxa, indicesDoRecorte,
-  distribuicao, LIMITE_PEQUENO, resumirTaxa, tamanhoRecorte,
+  distribuicao, LIMITE_PEQUENO, resumirTaxa, tamanhoRecorte, todosIndices,
 } from '../dados/agregacao';
 import type { Dados, Dimensao, PerguntaAberta, Selecao } from '../dados/tipos';
 import { abas, type Grafico } from './abas';
@@ -64,6 +64,7 @@ export default function Painel({ dados }: { dados: Dados }) {
 
   const idx = useMemo(() => indicesDoRecorte(dados, selecao), [dados, selecao]);
   const n = tamanhoRecorte(dados, idx);
+  const totalGeral = useMemo(() => tamanhoRecorte(dados, todosIndices(dados)), [dados]);
   const aba = abas.find((a) => a.id === abaId)!;
   const comFiltros = aba.id !== 'abertas';
   const respondido = (g: Grafico) => g.tipo === 'taxa' && !!g.respondidaPor && selecao[g.respondidaPor].length === 1;
@@ -77,6 +78,7 @@ export default function Painel({ dados }: { dados: Dados }) {
       [dim]: s[dim].includes(opcao) ? s[dim].filter((o) => o !== opcao) : [...s[dim], opcao],
     }));
   const limpar = () => setSelecao({ curso: [], turno: [], renda: [], pnaes: [] });
+  const limparDimensao = (dim: Dimensao) => setSelecao((s) => ({ ...s, [dim]: [] }));
 
   const aoTeclarAba = (ev: KeyboardEvent, i: number) => {
     const destino = { ArrowRight: (i + 1) % abas.length, ArrowLeft: (i + abas.length - 1) % abas.length, Home: 0, End: abas.length - 1 }[ev.key];
@@ -118,8 +120,11 @@ export default function Painel({ dados }: { dados: Dados }) {
       {comFiltros && (
         <div className="pn-topo">
           <div className="pn-filtros-linha">
-            <Filtros dados={dados} selecao={selecao} total={n} celular={celular} aoAlternar={alternar} aoLimpar={limpar} />
-            <ResumoRecorte n={n} mostrarTotal={celular} selecao={selecao} aoRemover={alternar} />
+            <Filtros
+              dados={dados} selecao={selecao} total={n} celular={celular}
+              aoAlternar={alternar} aoLimparDimensao={limparDimensao} aoLimpar={limpar}
+            />
+            {celular && <ResumoRecorte n={n} total={totalGeral} selecao={selecao} aoRemover={alternar} />}
           </div>
         </div>
       )}
