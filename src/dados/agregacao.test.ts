@@ -4,6 +4,10 @@ import {
   calcularAfirmacoes,
   calcularIndicadores,
   calcularTaxa,
+  contarOpcoes,
+  maiores,
+  temFiltro,
+  todosIndices,
   distribuicao,
   indicesDoRecorte,
   LIMITE_PEQUENO,
@@ -177,5 +181,50 @@ describe('dados reais (painel.json)', () => {
   it('afirmação S6 · objetivos: 348 concordam, 57 neutros, 12 discordam', () => {
     const af = calcularAfirmacoes(real_, todos).find((a) => a.id === 's6_objetivos')!;
     expect([af.valores.Concorda, af.valores.Neutro, af.valores.Discorda]).toEqual([348, 57, 12]);
+  });
+});
+
+describe('contarOpcoes', () => {
+  const adm = { ...selecaoVazia, curso: ['Administração'], renda: ['Até R$ 1.621'] };
+
+  it('conta quantas pessoas cada opção traria, com os outros filtros mantidos', () => {
+    expect(contarOpcoes(real_, adm, 'curso').map((o) => o.n)).toEqual([38, 59, 31, 48, 36]);
+    expect(contarOpcoes(real_, adm, 'turno').map((o) => o.n)).toEqual([38, 0, 0]);
+    expect(contarOpcoes(real_, adm, 'pnaes').map((o) => [o.opcao, o.n])).toEqual([['Sim', 10], ['Não', 28]]);
+  });
+
+  it('sem filtro bate com as contagens do Looker', () => {
+    expect(contarOpcoes(real_, selecaoVazia, 'curso').map((o) => o.n)).toEqual([95, 88, 85, 78, 71]);
+  });
+
+  it('abaixo de 10 o rótulo não mostra o número; zero continua zero', () => {
+    const turno = contarOpcoes(real_, selecaoVazia, 'turno');
+    expect(turno.find((o) => o.opcao === 'Não informado')).toMatchObject({ n: 1, rotuloN: 'menos de 10' });
+    expect(contarOpcoes(real_, adm, 'turno')[1].rotuloN).toBe('0');
+    expect(contarOpcoes(real_, selecaoVazia, 'turno')[0].rotuloN).toBe('255');
+  });
+});
+
+describe('todosIndices e temFiltro', () => {
+  it('todos os índices dão os 417 participantes', () => {
+    expect(tamanhoRecorte(real_, todosIndices(real_))).toBe(417);
+  });
+
+  it('temFiltro só com alguma opção marcada', () => {
+    expect(temFiltro(selecaoVazia)).toBe(false);
+    expect(temFiltro({ ...selecaoVazia, pnaes: ['Sim'] })).toBe(true);
+  });
+});
+
+describe('maiores', () => {
+  it('aponta o maior valor e os empatados com ele', () => {
+    expect(maiores([10, 40, 25])).toEqual([false, true, false]);
+    expect(maiores([40, 40, 5])).toEqual([true, true, false]);
+  });
+
+  it('nulo não concorre; tudo zero ou tudo nulo não aponta ninguém', () => {
+    expect(maiores([null, 3])).toEqual([false, true]);
+    expect(maiores([0, 0])).toEqual([false, false]);
+    expect(maiores([null, null])).toEqual([false, false]);
   });
 });
