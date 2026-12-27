@@ -27,10 +27,14 @@ export function calcularProgresso(centros: number[], meio: number): number {
   return i + Math.min(1, Math.max(0, (fracao - 0.25) / 0.5));
 }
 
-export function enquadrar(largura: number, altura: number): Quadro {
+/**
+ * larguraDaJanela inclui a barra de rolagem, como nas media queries do CSS: é ela que decide se o desenho vai ao lado
+ * do texto ou acima dele.
+ */
+export function enquadrar(largura: number, altura: number, larguraDaJanela = largura): Quadro {
   const pxPorUnidade = altura / (2 * CAMERA.distancia * Math.tan((CAMERA.fov * Math.PI) / 360));
   // Larga: o desenho fica à direita do texto. Estreita: acima dele.
-  const larga = largura >= 900;
+  const larga = larguraDaJanela >= 900;
   const regiao = larga ? { l: 0.5 * largura, a: 0.75 * altura } : { l: 0.92 * largura, a: 0.36 * altura };
   return {
     dx: larga ? 0.22 * largura : 0,

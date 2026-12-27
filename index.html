@@ -71,6 +71,11 @@
   .hero-texto{max-width:40rem}
   .passo-texto{max-width:30rem}
   .junto{white-space:nowrap}
+  /* lado a lado, o texto encolhe com a tela para o desenho não passar por cima dele */
+  @media (min-width:900px){
+    .hero-texto{max-width:min(40rem,50vw)}
+    .passo-texto{max-width:min(30rem,42vw)}
+  }
   .contexto{font-size:15px;color:rgba(255,255,255,.8)}
   .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(44px,7vw,104px);line-height:1;margin:14px 0 0;max-width:12ch}
   .autora{margin-top:18px;font-size:18px;font-weight:500;color:#fff}

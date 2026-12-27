@@ -7,7 +7,7 @@ export const CORES = { ponto: '#8FE0C2', destaque: '#D58BC4', noite: '#06231B' }
 /** Os mesmos pontos do 3D, desenhados em 2D e sem movimento. */
 export function desenharParado(ctx: CanvasRenderingContext2D, cena: Cena, largura: number, altura: number): void {
   ctx.clearRect(0, 0, largura, altura);
-  const q = enquadrar(largura, altura);
+  const q = enquadrar(largura, altura, window.innerWidth);
   const { grupos, raio: raioPonto, bases } = cena.formacao;
   const pontos = posicionar(cena.formacao, bases.length ? GIRO_TORRES : 0, INCLINACAO);
   const projetados = Array.from(grupos, (grupo, i) => {

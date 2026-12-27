@@ -135,7 +135,7 @@ export function criarCena(canvas: HTMLCanvasElement, cenas: Cena[], aoFalhar: ()
     },
     redimensionar(largura, altura) {
       if (!largura || !altura) return;
-      const q = enquadrar(largura, altura);
+      const q = enquadrar(largura, altura, window.innerWidth);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, largura < 900 ? 1.5 : 2));
       renderer.setSize(largura, altura, false);
       camera.aspect = largura / altura;
@@ -152,6 +152,9 @@ export function criarCena(canvas: HTMLCanvasElement, cenas: Cena[], aoFalhar: ()
         pedido = requestAnimationFrame(quadro);
       } else {
         cancelAnimationFrame(pedido);
+        // pausar no meio do caminho deixaria os pontos embaralhados sob os nomes
+        atual = alvo;
+        desenhar();
       }
     },
     destruir() {

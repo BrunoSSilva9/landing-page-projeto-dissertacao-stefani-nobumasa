@@ -12,7 +12,7 @@ export function escolherModo(a: { menosMovimento: boolean; economia: boolean; we
 
 /** Nome e total sob cada torre, posicionados pela mesma conta que desenha os pontos. */
 function rotular(alvo: HTMLElement, cena: Cena, largura: number, altura: number): void {
-  const q = enquadrar(largura, altura);
+  const q = enquadrar(largura, altura, window.innerWidth);
   const { bases } = cena.formacao;
   const posicoes = bases.map((b) => projetar({ ...b, z: 0 }, q, largura, altura, 0));
   const vao = posicoes.length > 1 ? posicoes[1].x - posicoes[0].x : 200;

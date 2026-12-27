@@ -147,3 +147,10 @@ describe('história em cenas', () => {
     expect(a.closest('ul')).toBeNull();
   });
 });
+
+describe('computador estreito', () => {
+  it('a largura do texto acompanha a tela, para o desenho não passar por cima', () => {
+    const css = lerLanding().querySelector('style')!.textContent!.replace(/\s+/g, ' ');
+    expect(css).toContain('@media (min-width:900px){ .hero-texto{max-width:min(40rem,50vw)} .passo-texto{max-width:min(30rem,42vw)} }');
+  });
+});

@@ -55,3 +55,24 @@ describe('projetar', () => {
     }
   });
 });
+
+describe('computador estreito e zoom de 200%', () => {
+  const curso = montarRoteiro(painel as unknown as Dados).find((c) => c.id === 'curso')!.formacao;
+
+  it('a janela decide o lado do desenho, como no CSS, mesmo com a barra de rolagem tirando largura', () => {
+    // janela de 910 px, palco de 895: o CSS está lado a lado, o desenho também tem de estar
+    expect(enquadrar(895, 700, 910).dx).toBeGreaterThan(0);
+    expect(enquadrar(895, 700).dx).toBe(0);
+  });
+
+  it.each([[900, 700], [960, 470], [1024, 768], [1440, 900]])('em %i×%i as torres não passam por cima do texto', (l, a) => {
+    const fimDoTexto = Math.max(24, (l - 1180) / 2 + 24) + Math.min(480, 0.42 * l); // a mesma regra do CSS
+    const q = enquadrar(l, a);
+    const pontos = posicionar(curso, GIRO_TORRES, INCLINACAO);
+    for (let i = 0; i < 417; i++) {
+      const [x, y, z] = pontos.slice(i * 3, i * 3 + 3);
+      const p = projetar({ x, y, z }, q, l, a, 0);
+      expect(p.x - p.tamanho * curso.raio).toBeGreaterThan(fimDoTexto);
+    }
+  });
+});
