@@ -11,6 +11,7 @@ import ResumoRecorte from './filtros/ResumoRecorte';
 import GraficoAfirmacoes from './graficos/GraficoAfirmacoes';
 import GraficoBarras from './graficos/GraficoBarras';
 import { textoBase, textoLeitura } from './graficos/estilo';
+import MalhaParticipantes from './MalhaParticipantes';
 import { descreverRecorte } from './leitura';
 import { usaCelular } from './usaCelular';
 import './painel.css';
@@ -64,6 +65,7 @@ export default function Painel({ dados }: { dados: Dados }) {
 
   const idx = useMemo(() => indicesDoRecorte(dados, selecao), [dados, selecao]);
   const n = tamanhoRecorte(dados, idx);
+  const total = useMemo(() => dados.populacao.reduce((a, b) => a + b, 0), [dados]);
   const aba = abas.find((a) => a.id === abaId)!;
   const comFiltros = aba.id !== 'abertas';
   const respondido = (g: Grafico) => g.tipo === 'taxa' && !!g.respondidaPor && selecao[g.respondidaPor].length === 1;
@@ -125,9 +127,12 @@ export default function Painel({ dados }: { dados: Dados }) {
       )}
 
       {comFiltros && (
-        <div className="pn-frase" aria-live="polite">
-          <p className="pn-frase-quem">{frase.quem}</p>
-          {frase.numeros && <p className="pn-frase-numeros">{frase.numeros}</p>}
+        <div className="pn-recorte">
+          <div className="pn-frase" aria-live="polite">
+            <p className="pn-frase-quem">{frase.quem}</p>
+            {frase.numeros && <p className="pn-frase-numeros">{frase.numeros}</p>}
+          </div>
+          <MalhaParticipantes total={total} n={n} />
         </div>
       )}
 
@@ -159,7 +164,7 @@ export default function Painel({ dados }: { dados: Dados }) {
                 Os gráficos de quem recebe ou recebeu PNAES estão ocultos: o filtro de PNAES já responde a essa pergunta.
               </p>
             )}
-            <div className="pn-grade">{visiveis.map(desenhar)}</div>
+            <div key={abaId} className="pn-grade">{visiveis.map(desenhar)}</div>
             <p className="pn-nota">
               Gráficos de contagem: % sobre todos do recorte, ou sobre quem respondeu quando cabe mais de uma opção.
               Taxas e afirmações: % sobre as respostas válidas. Amostra não probabilística.

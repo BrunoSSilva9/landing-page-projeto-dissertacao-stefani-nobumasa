@@ -196,3 +196,22 @@ describe('no celular', () => {
     expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeInTheDocument();
   });
 });
+
+describe('malha de participantes', () => {
+  const acesos = () => document.querySelectorAll('.pn-malha circle.aceso').length;
+
+  it('marcar e desmarcar filtros em sequência deixa a malha igual ao último recorte', async () => {
+    render(<Painel dados={dados} />);
+    expect(acesos()).toBe(417);
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Administração' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Ciências Biológicas' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Administração' }));
+    expect(acesos()).toBe(88);
+  });
+
+  it('some na aba de respostas abertas', async () => {
+    render(<Painel dados={dados} />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Respostas abertas' }));
+    expect(document.querySelector('.pn-malha')).toBeNull();
+  });
+});

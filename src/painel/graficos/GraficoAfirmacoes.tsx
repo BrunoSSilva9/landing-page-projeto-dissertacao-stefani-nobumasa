@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import TabelaAcessivel from './TabelaAcessivel';
+import { usaEntrada } from './usaEntrada';
 
 type Categoria = 'Concorda' | 'Neutro' | 'Discorda' | 'Não informado';
 export type ItemAfirmacao = { id: string; rotulo: string; valores: Record<Categoria, number> };
@@ -58,10 +59,12 @@ function Linha({ item }: { item: ItemAfirmacao }) {
 export default function GraficoAfirmacoes({ itens, titulo = 'Quanto concordam com cada afirmação?' }: { itens: ItemAfirmacao[]; titulo?: string }) {
   const grupos = SECOES.map((s) => ({ ...s, itens: itens.filter((i) => i.id.startsWith(s.prefixo + '_')) }))
     .filter((g) => g.itens.length > 0);
+  const figura = useRef<HTMLElement>(null);
+  const visto = usaEntrada(figura);
   const soltos = itens.filter((i) => !SECOES.some((s) => i.id.startsWith(s.prefixo + '_')));
 
   return (
-    <figure className="pn-grafico pn-afirmacoes">
+    <figure ref={figura} className={'pn-grafico pn-afirmacoes' + (visto ? ' visto' : '')}>
       <h3>{titulo}</h3>
       <p className="pn-leitura">Porcentagens de quem respondeu. Discorda à esquerda do eixo, concorda à direita; neutro fica dividido sobre o eixo.</p>
       <div aria-hidden="true">

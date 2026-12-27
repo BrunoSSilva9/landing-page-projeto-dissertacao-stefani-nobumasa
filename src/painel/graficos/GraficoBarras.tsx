@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { formatar } from './estilo';
 import TabelaAcessivel from './TabelaAcessivel';
+import { usaEntrada } from './usaEntrada';
 
 export type ItemBarra = {
   rotulo: string;
@@ -31,17 +32,19 @@ export default function GraficoBarras({ titulo, itens, formato, media = null, de
   const temPequeno = itens.some((i) => i.pequeno);
   const fracao = (v: number) => (maximo > 0 ? v / maximo : 0);
   const comPct = itens.some((i) => typeof i.pct === 'number');
+  const figura = useRef<HTMLElement>(null);
+  const visto = usaEntrada(figura);
   const texto = (i: ItemBarra) =>
     typeof i.pct === 'number' ? `${i.pct}% (${formatar(i.valor, formato)})` : formatar(i.valor, formato);
 
   return (
-    <figure className="pn-grafico">
+    <figure ref={figura} className={'pn-grafico' + (visto ? ' visto' : '')}>
       <h3>{titulo}</h3>
       {leitura && <p className="pn-leitura">{leitura}</p>}
 
       <ul className="pn-barras" aria-hidden="true" style={comPct ? ({ '--reserva': '6.6rem' } as CSSProperties) : undefined}>
-        {itens.map((i) => (
-          <li key={i.rotulo}>
+        {itens.map((i, ordem) => (
+          <li key={i.rotulo} style={{ '--i': ordem } as CSSProperties}>
             <span className="pn-rotulo">{i.rotulo}</span>
             <span className="pn-trilha">
               {i.valor !== null && <span
