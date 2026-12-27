@@ -1,19 +1,24 @@
 import type { Dimensao } from '../dados/tipos';
 
+/**
+ * respondidaPor: com uma só opção marcada nesse filtro, o próprio filtro responde o gráfico (100% numa barra, ou 0%).
+ * largura 2: o cartão ocupa duas colunas da grade; colunas 2: as barras se dividem em duas colunas dentro dele.
+ */
 export type Grafico =
-  | { tipo: 'contagem'; id: string; titulo: string }
-  /** respondidaPor: com uma só opção marcada nesse filtro, o próprio filtro responde a taxa (0% ou 100%) */
-  | { tipo: 'taxa'; id: string; titulo: string; respondidaPor?: Dimensao }
+  | { tipo: 'contagem'; id: string; titulo: string; respondidaPor?: Dimensao; largura?: 2; colunas?: 2 }
+  | { tipo: 'taxa'; id: string; titulo: string; respondidaPor?: Dimensao; largura?: 2 }
   | { tipo: 'afirmacoes'; titulo: string };
 
-export type Aba = { id: string; rotulo: string; graficos: Grafico[] };
+/** colunas: quantas colunas a grade tem no computador (padrão 3) */
+export type Aba = { id: string; rotulo: string; graficos: Grafico[]; colunas?: 2 | 3 };
 
 export const abas: Aba[] = [
   {
     id: 'geral',
     rotulo: 'Visão geral',
+    colunas: 2,
     graficos: [
-      { tipo: 'contagem', id: 'curso', titulo: 'Em que curso estão?' },
+      { tipo: 'contagem', id: 'curso', titulo: 'Em que curso estão?', respondidaPor: 'curso' },
       { tipo: 'taxa', id: 'abandono_por_curso', titulo: 'Quem já pensou em abandonar o curso?' },
     ],
   },
@@ -21,10 +26,10 @@ export const abas: Aba[] = [
     id: 'perfil',
     rotulo: 'Perfil',
     graficos: [
-      { tipo: 'contagem', id: 'curso', titulo: 'Em que curso estão?' },
-      { tipo: 'contagem', id: 'turno', titulo: 'Em que turno estudam?' },
+      { tipo: 'contagem', id: 'curso', titulo: 'Em que curso estão?', respondidaPor: 'curso' },
+      { tipo: 'contagem', id: 'turno', titulo: 'Em que turno estudam?', respondidaPor: 'turno' },
       { tipo: 'contagem', id: 'semestre', titulo: 'Em que semestre estão (ou concluíram)?' },
-      { tipo: 'contagem', id: 'moradia', titulo: 'Com quem moram durante o curso?' },
+      { tipo: 'contagem', id: 'moradia', titulo: 'Com quem moram durante o curso?', largura: 2, colunas: 2 },
       { tipo: 'contagem', id: 'origem', titulo: 'Onde cursaram o ensino médio?' },
       { tipo: 'contagem', id: 'deslocamento', titulo: 'Quanto tempo levam até a UFRA?' },
     ],
@@ -34,11 +39,11 @@ export const abas: Aba[] = [
     rotulo: 'Socioeconômico',
     graficos: [
       { tipo: 'contagem', id: 'cor', titulo: 'Como se autodeclaram (cor/raça)?' },
-      { tipo: 'contagem', id: 'renda', titulo: 'Qual é a renda familiar mensal?' },
+      { tipo: 'contagem', id: 'renda', titulo: 'Qual é a renda familiar mensal?', respondidaPor: 'renda' },
       { tipo: 'contagem', id: 'trabalho', titulo: 'Trabalham durante o curso?' },
-      { tipo: 'contagem', id: 'subsistencia', titulo: 'De onde vem o sustento principal?' },
+      { tipo: 'contagem', id: 'subsistencia', titulo: 'De onde vem o sustento principal?', largura: 2, colunas: 2 },
       { tipo: 'contagem', id: 'ingresso_resumo', titulo: 'Como entraram na UFRA?' },
-      { tipo: 'contagem', id: 'ingresso_modalidades', titulo: 'Por qual modalidade entraram?' },
+      { tipo: 'contagem', id: 'ingresso_modalidades', titulo: 'Por qual modalidade entraram?', largura: 2, colunas: 2 },
     ],
   },
   {

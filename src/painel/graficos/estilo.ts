@@ -5,10 +5,15 @@ export function formatar(valor: number | null, formato: 'numero' | 'percentual')
 }
 
 /** Frase curta sob a pergunta de um gráfico de taxa. */
-export function textoLeitura({ media, maior }: { media: number | null; maior: { rotulo: string; pct: number } | null }): string {
+export function textoLeitura(
+  { media, maior }: { media: number | null; maior: { rotulo: string; pct: number } | null },
+  /** média de todos os participantes, só quando há filtro */
+  todos: number | null = null,
+): string {
   if (media === null) return '';
   const base = `Média do recorte: ${media}% (traço).`;
-  return maior ? `${base} Mais alto: ${maior.rotulo}, ${maior.pct}%.` : base;
+  const comMaior = maior ? `${base} Mais alto: ${maior.rotulo}, ${maior.pct}%.` : base;
+  return todos === null ? comMaior : `${comMaior} Todos: ${todos}%.`;
 }
 
 /** Frase sob a pergunta de um gráfico de contagem: de quem é a porcentagem. */

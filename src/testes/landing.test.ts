@@ -154,3 +154,11 @@ describe('computador estreito', () => {
     expect(css).toContain('@media (min-width:900px){ .hero-texto{max-width:min(40rem,50vw)} .passo-texto{max-width:min(30rem,42vw)} }');
   });
 });
+
+describe('seção do painel', () => {
+  it('a introdução explica a barra de filtros e a comparação com todos', () => {
+    expect(lerLanding().querySelector('#painel .intro')!.textContent).toBe(
+      'Escolha o recorte na barra de filtros. Todos os números e gráficos do painel mudam juntos, e cada barra mostra também o valor de todos os participantes. As abas seguem as seções do questionário.',
+    );
+  });
+});

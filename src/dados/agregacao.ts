@@ -127,3 +127,33 @@ export function calcularIndicadores(
     concluir: respondeu('s7_concluir'),
   };
 }
+
+/** Índices de todas as combinações: o recorte "todos os participantes". */
+export function todosIndices(d: Dados): number[] {
+  return d.populacao.map((_, i) => i);
+}
+
+/** Alguma opção marcada em algum filtro. */
+export function temFiltro(s: Selecao): boolean {
+  return DIMENSOES.some((dim) => s[dim].length > 0);
+}
+
+export type ContagemOpcao = { opcao: string; n: number; rotuloN: string };
+
+/**
+ * Quantas pessoas cada opção de `dim` traria sozinha, mantidos os outros filtros.
+ * Abaixo de LIMITE_PEQUENO o rótulo não diz o número, como o painel não mostra grupos pequenos.
+ */
+export function contarOpcoes(d: Dados, s: Selecao, dim: Dimensao): ContagemOpcao[] {
+  return d.dimensoes[dim].map((opcao) => {
+    const n = tamanhoRecorte(d, indicesDoRecorte(d, { ...s, [dim]: [opcao] }));
+    const rotuloN = n === 0 ? '0' : n < LIMITE_PEQUENO ? 'menos de 10' : n.toLocaleString('pt-BR');
+    return { opcao, n, rotuloN };
+  });
+}
+
+/** Marca o maior valor (e os empatados com ele). Nulo não concorre; máximo zero não aponta ninguém. */
+export function maiores(valores: (number | null)[]): boolean[] {
+  const topo = Math.max(0, ...valores.map((v) => v ?? 0));
+  return valores.map((v) => topo > 0 && v === topo);
+}
