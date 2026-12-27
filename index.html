@@ -162,6 +162,13 @@
   footer a{color:#fff}
   footer .autoria{flex-basis:100%;padding-top:20px;border-top:1px solid rgba(255,255,255,.18);font-size:13.5px;color:rgba(255,255,255,.72)}
 
+  /* área de toque mínima nos links que ficam sozinhos (links dentro de frases ficam como estão) */
+  .marca,.link-claro,footer a[href="#topo"],.creditos a{display:inline-flex;align-items:center;min-height:44px}
+  .creditos a{display:flex;width:fit-content}
+  .creditos br{display:none}
+  /* o nome do site é um link flexível: as reticências passam a valer no texto de dentro */
+  .marca{display:block;line-height:44px}
+
   /* Revelar ao rolar (so esconde quando o script esta ativo) */
   .js .revelar{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
   .js .revelar.visivel{opacity:1;transform:none}

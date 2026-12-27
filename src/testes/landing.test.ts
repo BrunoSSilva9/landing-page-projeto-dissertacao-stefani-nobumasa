@@ -155,6 +155,14 @@ describe('história em cenas', () => {
   });
 });
 
+describe('áreas de toque', () => {
+  // o jsdom não calcula layout: aqui se confere a regra; a altura real é medida no navegador
+  it('os links que ficam sozinhos têm pelo menos 44 px de altura', () => {
+    const css = lerLanding().querySelector('style')!.textContent!.replace(/\s+/g, ' ');
+    expect(css).toContain('.marca,.link-claro,footer a[href="#topo"],.creditos a{display:inline-flex;align-items:center;min-height:44px}');
+  });
+});
+
 describe('cenas no celular', () => {
   const css = () => lerLanding().querySelector('style')!.textContent!.replace(/\s+/g, ' ');
 
