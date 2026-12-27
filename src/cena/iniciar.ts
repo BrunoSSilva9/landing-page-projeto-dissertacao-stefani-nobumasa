@@ -153,7 +153,7 @@ export async function iniciarCena(raiz: HTMLElement, dados: Dados): Promise<void
   }
 
   raiz.classList.add('com-3d');
-  raiz.append(botao);
+  raiz.prepend(botao); // no começo da cena: quem usa teclado o alcança antes dos textos
   botao.addEventListener('click', () => {
     pausado = !pausado;
     botao.textContent = pausado ? 'Retomar animação' : 'Pausar animação';

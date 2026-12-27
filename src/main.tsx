@@ -1,4 +1,7 @@
+import { ligarInclinacao } from './cena/inclinar';
 import type { Dados } from './dados/tipos';
+
+ligarInclinacao(document.querySelectorAll<HTMLElement>('.secoes a'));
 
 const LINK_LOOKER = 'https://lookerstudio.google.com/reporting/72a9f9d2-124d-4750-a26b-23561b958013';
 

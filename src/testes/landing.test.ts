@@ -52,10 +52,10 @@ describe('dimensões', () => {
     expect(secao().querySelector('a h3')).toBeNull();
   });
 
-  it('seção em faixa névoa, sem padding-top zerado', () => {
+  it('seção em fundo noite, sem padding-top zerado', () => {
     expect(secao().hasAttribute('style')).toBe(false);
     expect(secao().classList.contains('faixa')).toBe(true);
-    expect(lerLanding().querySelector('style')!.textContent).toContain('.faixa{background:var(--nevoa)}');
+    expect(lerLanding().querySelector('style')!.textContent).toContain('.faixa{background:var(--noite)');
   });
 });
 

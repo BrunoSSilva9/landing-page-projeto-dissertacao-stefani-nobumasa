@@ -14,16 +14,18 @@ export function desenharParado(ctx: CanvasRenderingContext2D, cena: Cena, largur
     const [x, y, z] = pontos.slice(i * 3, i * 3 + 3);
     return { ...projetar({ x, y, z }, q, largura, altura, 0), z, grupo };
   }).sort((a, b) => a.z - b.z); // os de trás primeiro
-  ctx.strokeStyle = CORES.noite; // separa os pontos que ficam um na frente do outro
   for (const p of projetados) {
-    ctx.beginPath();
-    ctx.fillStyle = p.grupo === cena.destaque ? CORES.destaque : CORES.ponto;
-    ctx.globalAlpha = Math.min(1, Math.max(0.35, 1 + p.z / (CAMERA.distancia / 3)));
     const raio = Math.max(1, p.tamanho * raioPonto);
+    // luz no alto à esquerda e borda escura, como no 3D: separa os pontos que se sobrepõem
+    const volume = ctx.createRadialGradient(p.x - raio * 0.35, p.y - raio * 0.4, raio * 0.05, p.x, p.y, raio);
+    volume.addColorStop(0, '#ffffff');
+    volume.addColorStop(0.3, p.grupo === cena.destaque ? CORES.destaque : CORES.ponto);
+    volume.addColorStop(1, CORES.noite);
+    ctx.fillStyle = volume;
+    ctx.globalAlpha = Math.min(1, Math.max(0.55, 1 + p.z / (CAMERA.distancia / 3)));
+    ctx.beginPath();
     ctx.arc(p.x, p.y, raio, 0, 2 * Math.PI);
-    ctx.lineWidth = raio * 0.3;
     ctx.fill();
-    ctx.stroke();
   }
   ctx.globalAlpha = 1;
 }

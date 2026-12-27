@@ -39,7 +39,7 @@
   body{font-family:var(--sans);color:var(--texto);background:var(--fundo);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:var(--verde)}
   :focus-visible{outline:3px solid var(--foco);outline-offset:3px;border-radius:2px}
-  nav :focus-visible,.cena :focus-visible,footer :focus-visible{outline-color:var(--foco-claro)}
+  nav :focus-visible,.cena :focus-visible,.faixa :focus-visible,footer :focus-visible{outline-color:var(--foco-claro)}
   .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 
   /* NAV */
@@ -52,7 +52,7 @@
   .nav-painel{flex:none;font-size:15px;font-weight:600;text-decoration:none;color:var(--noite);background:var(--ponto);padding:8px 14px;border-radius:6px}
 
   /* CENA: o palco fica preso na tela e os textos passam por cima */
-  .cena{position:relative;background:var(--noite);color:#fff}
+  .cena{position:relative;background:var(--noite);color:#fff;overflow:clip} /* clip (não hidden) mantém o palco preso */
   .cena-palco{display:none;position:sticky;top:64px;height:calc(100vh - 64px);height:calc(100svh - 64px);overflow:hidden;pointer-events:none}
   .js .cena-palco{display:block}
   .js .cena-palco + *{margin-top:calc(64px - 100vh);margin-top:calc(64px - 100svh)}
@@ -103,19 +103,30 @@
   .foto figcaption{margin-top:8px;font-size:13.5px;color:var(--suave)}
   .foto img{display:block;width:100%;height:auto;aspect-ratio:720/470;object-fit:cover;border-radius:14px}
 
-  /* QUESTIONARIO: cada dimensao abre a aba correspondente do painel */
-  .faixa{background:var(--nevoa)}
-  .grupos-dimensoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;margin-top:40px;align-items:start}
-  .grupo-dimensoes h3{font-size:16px;font-weight:700;color:var(--floresta);padding-bottom:10px}
-  .secoes{list-style:none}
-  .secoes li{border-top:1px solid var(--borda)}
-  .secoes a{display:grid;grid-template-columns:52px 1fr;gap:4px 16px;padding:22px 0;text-decoration:none;color:inherit}
-  .secoes .n{grid-row:span 2;font-family:var(--serif);font-size:40px;font-weight:400;line-height:1;color:var(--verde-claro);font-variant-numeric:lining-nums}
-  .secoes h4{font-size:20px;line-height:1.3;color:var(--floresta);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.2em;transition:text-decoration-color .2s}
-  .secoes a:hover h4{text-decoration-color:currentColor}
-  .secoes p{font-size:16px;color:var(--suave)}
-  .abertas{margin-top:28px;max-width:44em;font-size:16px;color:var(--suave)}
-  .abertas b{color:var(--floresta)}
+  /* QUESTIONARIO: cada dimensao abre a aba correspondente do painel. Cartões com profundidade. */
+  .faixa{background:var(--noite);color:#fff}
+  .faixa h2{color:#fff}
+  .faixa .intro{color:rgba(255,255,255,.85)}
+  .grupos-dimensoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:40px;align-items:start}
+  .grupo-dimensoes h3{font-size:16px;font-weight:700;color:var(--ponto);padding-bottom:12px}
+  .secoes{list-style:none;display:grid;gap:14px}
+  .secoes li{perspective:900px}
+  .secoes a{display:grid;grid-template-columns:52px 1fr;gap:4px 16px;padding:22px;text-decoration:none;color:inherit;border-radius:14px;
+    background:#0d3428;border:1px solid rgba(255,255,255,.12);box-shadow:0 22px 40px -28px rgba(0,0,0,.9);
+    transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out,border-color .2s}
+  .secoes a > *{transition:transform .18s ease-out}
+  .secoes a:hover{border-color:var(--ponto)}
+  .secoes .n{grid-row:span 2;font-family:var(--serif);font-size:40px;font-weight:400;line-height:1;color:var(--ponto);font-variant-numeric:lining-nums}
+  .secoes h4{font-size:20px;line-height:1.3;color:#fff}
+  .secoes p{font-size:16px;color:rgba(255,255,255,.8)}
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+    .secoes a:hover .n{transform:translateZ(34px)}
+    .secoes a:hover h4{transform:translateZ(22px)}
+    .secoes a:hover p{transform:translateZ(10px)}
+  }
+  .abertas{margin-top:28px;max-width:44em;font-size:16px;color:rgba(255,255,255,.85)}
+  .abertas b{color:#fff}
+  .abertas a{color:var(--ponto)}
 
   /* PAINEL */
   .painel-sec{background:var(--nevoa);border-top:1px solid var(--borda)} /* a faixa das dimensões, acima, tem o mesmo fundo */
@@ -138,7 +149,7 @@
   .creditos .papel{font-size:14.5px;color:var(--suave);margin:2px 0 8px}
   .creditos p{font-size:15px;color:var(--suave)}
 
-  footer{background:var(--floresta);color:rgba(255,255,255,.82);padding:40px 0;font-size:14.5px}
+  footer{background:var(--noite);color:rgba(255,255,255,.82);padding:40px 0;font-size:14.5px}
   footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
   footer a{color:#fff}
   footer .autoria{flex-basis:100%;padding-top:20px;border-top:1px solid rgba(255,255,255,.18);font-size:13.5px;color:rgba(255,255,255,.72)}
