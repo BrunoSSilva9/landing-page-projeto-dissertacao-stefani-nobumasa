@@ -1,7 +1,11 @@
 import { ligarInclinacao } from './cena/inclinar';
 import type { Dados } from './dados/tipos';
+import { ligarMenu } from './menu';
 
 ligarInclinacao(document.querySelectorAll<HTMLElement>('.secoes a'));
+
+const nav = document.querySelector('nav');
+if (nav) ligarMenu(nav);
 
 const LINK_LOOKER = 'https://lookerstudio.google.com/reporting/72a9f9d2-124d-4750-a26b-23561b958013';
 

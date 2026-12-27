@@ -140,11 +140,17 @@ describe('história em cenas', () => {
     expect(figura.querySelector('figcaption')!.textContent).toBe('Foto: capa do perfil da UFRA no Facebook');
   });
 
-  it('o menu tem o atalho para o painel, fora da lista que some no celular', () => {
-    const a = lerLanding().querySelector('nav a.nav-painel')!;
-    expect(a.getAttribute('href')).toBe('#painel');
-    expect(a.textContent).toBe('Ver o painel');
-    expect(a.closest('ul')).toBeNull();
+  it('o topo não tem botão destacado e leva ao painel pela lista', () => {
+    const nav = lerLanding().querySelector('nav')!;
+    expect(nav.querySelector('.nav-painel')).toBeNull();
+    expect(nav.textContent).not.toContain('Ver o painel');
+    expect([...nav.querySelectorAll('#nav-lista a')].map((a) => a.getAttribute('href'))).toEqual([
+      '#pesquisa',
+      '#secoes',
+      '#painel',
+      '#metodo',
+    ]);
+    expect(nav.querySelector('button.nav-menu')!.getAttribute('aria-controls')).toBe('nav-lista');
   });
 });
 

@@ -49,7 +49,9 @@
   nav ul{display:flex;gap:26px;list-style:none;margin-left:auto}
   nav ul a{text-decoration:none;color:rgba(255,255,255,.82);font-size:15px;font-weight:500}
   nav ul a:hover{color:var(--ponto)}
-  .nav-painel{flex:none;font-size:15px;font-weight:600;text-decoration:none;color:var(--noite);background:var(--ponto);padding:8px 14px;border-radius:6px}
+  /* o botão do menu só aparece onde os links não cabem (ver max-width:980px) */
+  .nav-menu{display:none;flex:none;margin-left:auto;min-width:44px;min-height:44px;padding:0 14px;font:inherit;font-size:15px;font-weight:600;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.45);border-radius:6px;cursor:pointer}
+  .nav-menu:hover,.nav-menu[aria-expanded="true"]{border-color:var(--ponto)}
 
   /* CENA: o palco fica preso na tela e os textos passam por cima */
   .cena{position:relative;background:var(--noite);color:#fff;overflow:clip} /* clip (não hidden) mantém o palco preso */
@@ -173,6 +175,9 @@
     .pesquisa,.metodo{grid-template-columns:1fr;gap:28px}
     .creditos{grid-template-columns:1fr;gap:24px}
     nav ul{display:none}
+    .js .nav-menu{display:block}
+    .js nav.aberto ul{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;background:var(--noite);border-bottom:1px solid rgba(255,255,255,.14);padding:4px 24px 10px}
+    .js nav.aberto ul a{display:flex;align-items:center;min-height:48px;font-size:16px}
   }
   /* até 899px o desenho fica em cima e o texto embaixo, sobre fundo sólido (mesmo corte de enquadrar()) */
   @media (max-width:899px){
@@ -211,13 +216,13 @@
 <nav>
   <div class="wrap">
     <a class="marca" href="#topo">As Vozes dos Estudantes</a>
-    <ul>
+    <button type="button" class="nav-menu" aria-expanded="false" aria-controls="nav-lista">Menu</button>
+    <ul id="nav-lista">
       <li><a href="#pesquisa">A pesquisa</a></li>
       <li><a href="#secoes">Questionário</a></li>
       <li><a href="#painel">Painel</a></li>
       <li><a href="#metodo">Método e ética</a></li>
     </ul>
-    <a class="nav-painel" href="#painel">Ver o painel</a>
   </div>
 </nav>
 
