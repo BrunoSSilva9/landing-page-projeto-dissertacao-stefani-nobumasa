@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import html from '../../index.html?raw';
+import { somarContagem } from '../dados/agregacao';
+import painel from '../dados/painel.json';
+import type { Dados, Dimensao } from '../dados/tipos';
 
 /** A landing como documento, para conferir estrutura e textos sem abrir o navegador. */
 export function lerLanding(): Document {
@@ -14,9 +17,7 @@ describe('hero', () => {
       'Painel de consulta dos dados da dissertação: as respostas dos estudantes sobre permanência e PNAES, com filtros por curso, turno, renda e PNAES.',
     );
     expect(objetivo.previousElementSibling!.classList.contains('autora')).toBe(true);
-    const semFoto = hero.cloneNode(true) as Element;
-    semFoto.querySelector('figure')!.remove();
-    expect(semFoto.textContent).not.toMatch(/\d/);
+    expect(hero.textContent).not.toMatch(/\d/);
   });
 });
 
@@ -74,5 +75,75 @@ describe('créditos', () => {
       'Mestrado Profissional em Administração Pública',
       'Unidade de análise: UFRA, campus Tomé-Açu',
     ]);
+  });
+});
+
+describe('história em cenas', () => {
+  const dados = painel as unknown as Dados;
+  const total = dados.populacao.reduce((a, b) => a + b, 0);
+  const todas = dados.populacao.map((_, i) => i);
+  const contagem = (dim: Dimensao) => {
+    const k = ['curso', 'turno', 'renda', 'pnaes'].indexOf(dim);
+    return dados.dimensoes[dim].map((nome, o) => ({
+      nome,
+      valor: dados.combinacoes.reduce((s, c, i) => s + (c[k] === o ? dados.populacao[i] : 0), 0),
+    }));
+  };
+  const pct = (v: number) => Math.round((100 * v) / total);
+  const passo = (id: string) => lerLanding().querySelector(`section.passo[data-cena="${id}"]`)!;
+
+  it('cenas na ordem, com os títulos aprovados', () => {
+    const cenas = [...lerLanding().querySelectorAll('section.passo')];
+    expect(cenas.map((c) => c.getAttribute('data-cena'))).toEqual(['todos', 'curso', 'renda', 'pnaes']);
+    expect(cenas.map((c) => c.querySelector('h2')!.textContent)).toEqual([
+      'Cada ponto é uma pessoa',
+      'Os cinco cursos estão representados',
+      'Cerca de metade tem renda familiar de até R$ 1.621',
+      'Quase um em cada três recebe ou recebeu PNAES',
+    ]);
+  });
+
+  it.each(['curso', 'renda', 'pnaes'] as Dimensao[])('a lista de %s tem os números do painel.json', (dim) => {
+    const itens = [...passo(dim).querySelectorAll('.lista-cena li')].map((li) => [
+      li.querySelector('.nome')!.textContent,
+      li.querySelector('.valor')!.textContent,
+      li.querySelector('.pct')!.textContent,
+    ]);
+    expect(itens).toEqual(contagem(dim).map((c) => [c.nome, String(c.valor), `${pct(c.valor)}%`]));
+  });
+
+  it('a lista de renda confere com a contagem do painel', () => {
+    expect(contagem('renda').map((c) => c.valor)).toEqual(somarContagem(dados, 'renda', todas).map((c) => c.valor));
+  });
+
+  it('as frases citam os totais dos dados', () => {
+    const frase = (id: string) => passo(id).querySelector('.frase')!.textContent;
+    const cursos = contagem('curso').map((c) => c.valor);
+    const ate = contagem('renda')[0].valor;
+    const sim = contagem('pnaes')[0].valor;
+    expect(frase('todos')).toBe(`${total} participantes responderam ao questionário.`);
+    expect(frase('curso')).toBe(`Cada curso tem entre ${Math.min(...cursos)} e ${Math.max(...cursos)} participantes.`);
+    expect(frase('renda')).toBe(`São ${ate} dos ${total} participantes, ou ${pct(ate)}%.`);
+    expect(frase('pnaes')).toBe(`São ${sim} dos ${total} participantes, ou ${pct(sim)}%.`);
+    expect(passo('todos').textContent).toContain('Os pontos mostram totais. Um ponto não acompanha a mesma pessoa de uma cena para outra.');
+  });
+
+  it('a última cena leva ao painel', () => {
+    const a = passo('pnaes').querySelector('a[href="#painel"]')!;
+    expect(a.textContent).toBe('Explorar os dados no painel');
+  });
+
+  it('a foto fica em A pesquisa, com o crédito', () => {
+    const figura = lerLanding().querySelector('#pesquisa figure')!;
+    expect(figura.querySelector('img')!.getAttribute('src')).toBe('/campus.jpg');
+    expect(figura.querySelector('img')!.getAttribute('loading')).toBe('lazy');
+    expect(figura.querySelector('figcaption')!.textContent).toBe('Foto: capa do perfil da UFRA no Facebook');
+  });
+
+  it('o menu tem o atalho para o painel, fora da lista que some no celular', () => {
+    const a = lerLanding().querySelector('nav a.nav-painel')!;
+    expect(a.getAttribute('href')).toBe('#painel');
+    expect(a.textContent).toBe('Ver o painel');
+    expect(a.closest('ul')).toBeNull();
   });
 });

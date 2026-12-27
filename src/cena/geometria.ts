@@ -27,10 +27,10 @@ export function enquadrar(largura: number, altura: number): Quadro {
   const pxPorUnidade = altura / (2 * CAMERA.distancia * Math.tan((CAMERA.fov * Math.PI) / 360));
   // Larga: o desenho fica à direita do texto. Estreita: acima dele.
   const larga = largura >= 900;
-  const regiao = larga ? { l: 0.5 * largura, a: 0.75 * altura } : { l: 0.92 * largura, a: 0.42 * altura };
+  const regiao = larga ? { l: 0.5 * largura, a: 0.75 * altura } : { l: 0.92 * largura, a: 0.36 * altura };
   return {
     dx: larga ? 0.22 * largura : 0,
-    dy: larga ? 0 : -0.2 * altura,
+    dy: larga ? 0 : -0.24 * altura,
     escala: Math.min(regiao.l / (CENA.largura * pxPorUnidade), regiao.a / (CENA.altura * pxPorUnidade)),
     pxPorUnidade,
   };

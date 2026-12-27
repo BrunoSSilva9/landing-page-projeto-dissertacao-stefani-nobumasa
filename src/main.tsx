@@ -37,3 +37,11 @@ if (alvo) {
     void montar(alvo);
   }
 }
+
+// A abertura em pontos: os textos já estão no HTML; o desenho chega depois.
+const cena = document.querySelector<HTMLElement>('.cena');
+if (cena) {
+  void Promise.all([import('./cena/iniciar'), import('./dados/painel.json')])
+    .then(([{ iniciarCena }, { default: dados }]) => iniciarCena(cena, dados as unknown as Dados))
+    .catch(() => {}); // sem o desenho, a página continua completa
+}

@@ -31,7 +31,7 @@ describe('projetar', () => {
   it('no celular, o desenho sobe e fica centrado', () => {
     const p = projetar({ x: 0, y: 0, z: 0 }, enquadrar(360, 640), 360, 640, 0);
     expect(p.x).toBeCloseTo(180);
-    expect(p.y).toBeCloseTo(320 - 0.2 * 640);
+    expect(p.y).toBeCloseTo(320 - 0.24 * 640);
   });
 
   it('para cima no mundo é para cima na tela', () => {

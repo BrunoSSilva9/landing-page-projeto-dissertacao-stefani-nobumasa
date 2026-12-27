@@ -21,6 +21,8 @@ const CURTOS: Record<string, string> = {
   'Ciências Contábeis': 'Contábeis',
   'Letras – Língua Portuguesa': 'Letras',
   'Engenharia Agrícola': 'Eng. Agrícola',
+  'R$ 1.621 a R$ 3.300': 'R$ 1.621–3.300',
+  'Acima de R$ 3.300': 'Acima de 3.300',
   Sim: 'Com PNAES',
   Não: 'Sem PNAES',
 };
