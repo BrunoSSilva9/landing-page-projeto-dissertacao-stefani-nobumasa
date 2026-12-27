@@ -4,8 +4,10 @@ export type Formacao = {
   pontos: Float32Array;
   /** grupo (torre) de cada ponto */
   grupos: Uint8Array;
-  /** centro da base de cada torre */
+  /** centro da base de cada torre; a nuvem não tem */
   bases: { x: number; y: number }[];
+  /** raio de cada ponto: nas torres eles quase se tocam, para o bloco se ler como um só */
+  raio: number;
 };
 
 export const RAIO_NUVEM = 8;
@@ -33,7 +35,7 @@ export function nuvem(total: number, semente: number): Formacao {
     const ang = 2 * Math.PI * r();
     pontos.set([raio * sen * Math.cos(ang), raio * cos, raio * sen * Math.sin(ang)], i * 3);
   }
-  return { pontos, grupos: new Uint8Array(total), bases: [] };
+  return { pontos, grupos: new Uint8Array(total), bases: [], raio: 0.34 };
 }
 
 export function torres(contagens: number[], lado: number, semente: number): Formacao {
@@ -70,7 +72,28 @@ export function torres(contagens: number[], lado: number, semente: number): Form
       grupos[i] = g;
     }
   });
-  return { pontos, grupos, bases };
+  return { pontos, grupos, bases, raio: 0.46 };
+}
+
+/**
+ * Pontos como são vistos: a nuvem gira em torno do centro; cada torre gira e se inclina em torno da própria base,
+ * o que mostra o volume sem tirar a torre de cima do seu nome.
+ */
+export function posicionar(f: Formacao, giro: number, inclinacao: number, saida: Float32Array = new Float32Array(f.pontos.length)): Float32Array {
+  const [cg, sg, ci, si] = [Math.cos(giro), Math.sin(giro), Math.cos(inclinacao), Math.sin(inclinacao)];
+  const nuvemSolta = f.bases.length === 0;
+  for (let k = 0; k < f.grupos.length; k++) {
+    const j = k * 3;
+    const base = nuvemSolta ? { x: 0, y: 0 } : f.bases[f.grupos[k]];
+    const x = f.pontos[j] - base.x;
+    const y = f.pontos[j + 1] - base.y;
+    const z = f.pontos[j + 2];
+    const zGirado = z * cg - x * sg;
+    saida[j] = base.x + x * cg + z * sg;
+    saida[j + 1] = base.y + (nuvemSolta ? y : y * ci - zGirado * si);
+    saida[j + 2] = nuvemSolta ? zGirado : y * si + zGirado * ci;
+  }
+  return saida;
 }
 
 export function interpolar(a: Float32Array, b: Float32Array, t: number, saida: Float32Array): void {

@@ -1,4 +1,5 @@
 import type { Dados } from '../dados/tipos';
+import type { Cena3d } from './cena3d';
 import { calcularProgresso, enquadrar, projetar } from './geometria';
 import { desenharParado } from './parado';
 import { montarRoteiro, type Cena } from './roteiro';
@@ -19,7 +20,7 @@ function rotular(alvo: HTMLElement, cena: Cena, largura: number, altura: number)
     ...posicoes.map((p, i) => {
       const span = document.createElement('span');
       span.style.left = `${p.x}px`;
-      span.style.top = `${p.y + p.tamanho}px`;
+      span.style.top = `${p.y + p.tamanho * 1.4}px`; // abaixo do canto da frente da torre
       span.style.width = `${vao}px`;
       span.textContent = cena.rotulos[i];
       if (cena.valores.length > 1) {
@@ -32,6 +33,29 @@ function rotular(alvo: HTMLElement, cena: Cena, largura: number, altura: number)
   );
 }
 
+function temWebgl(): boolean {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2');
+  } catch {
+    return false;
+  }
+}
+
+function modoDoAparelho(): Modo {
+  const rede = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return escolherModo({
+    menosMovimento: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    economia: !!rede?.saveData,
+    webgl: temWebgl(),
+  });
+}
+
+/** O 3D é pesado: só é baixado depois que o resto da página carregou. */
+const paginaCarregada = () =>
+  document.readyState === 'complete'
+    ? Promise.resolve()
+    : new Promise<void>((pronto) => window.addEventListener('load', () => pronto(), { once: true }));
+
 export async function iniciarCena(raiz: HTMLElement, dados: Dados): Promise<void> {
   const palco = raiz.querySelector<HTMLElement>('.cena-palco');
   const canvas = palco?.querySelector<HTMLCanvasElement>('canvas.cena-2d');
@@ -41,7 +65,9 @@ export async function iniciarCena(raiz: HTMLElement, dados: Dados): Promise<void
 
   const cenas = montarRoteiro(dados);
   const ctx = canvas.getContext('2d');
-  let desenhada = '';
+  let tresD: Cena3d | null = null;
+  let medida = '';
+  let rotulada = '';
   let agendado = false;
 
   const progresso = () =>
@@ -55,13 +81,22 @@ export async function iniciarCena(raiz: HTMLElement, dados: Dados): Promise<void
 
   const desenhar = () => {
     agendado = false;
-    const i = Math.round(progresso());
+    const p = progresso();
+    const i = Math.round(p);
     const largura = palco.clientWidth;
     const altura = palco.clientHeight;
-    const chave = `${i} ${largura} ${altura}`;
-    if (chave === desenhada) return;
-    desenhada = chave;
-    if (ctx) {
+    if (tresD) {
+      if (`${largura} ${altura}` !== medida) tresD.redimensionar(largura, altura);
+      tresD.irPara(p);
+    }
+    medida = `${largura} ${altura}`;
+    // no meio de uma transição os nomes somem: os pontos ainda não chegaram
+    rotulos.style.opacity = tresD ? String(Math.max(0, 1 - 3 * Math.abs(p - i))) : '1';
+
+    const chave = `${i} ${medida} ${tresD ? '3d' : 'parado'}`;
+    if (chave === rotulada) return;
+    rotulada = chave;
+    if (!tresD && ctx) {
       const densidade = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = largura * densidade;
       canvas.height = altura * densidade;
@@ -80,4 +115,62 @@ export async function iniciarCena(raiz: HTMLElement, dados: Dados): Promise<void
   window.addEventListener('scroll', agendar, { passive: true });
   window.addEventListener('resize', agendar);
   desenhar();
+
+  if (modoDoAparelho() === 'parado') return;
+  await paginaCarregada();
+
+  const tela = document.createElement('canvas');
+  tela.className = 'cena-3d';
+  const botao = document.createElement('button');
+  botao.type = 'button';
+  botao.className = 'cena-pausa';
+  botao.textContent = 'Pausar animação';
+  let pausado = false;
+  let naTela = true;
+
+  const voltarAoParado = () => {
+    tresD?.destruir();
+    tresD = null;
+    tela.remove();
+    botao.remove();
+    raiz.classList.remove('com-3d');
+    medida = rotulada = '';
+    desenhar();
+  };
+  const animar = () => tresD?.animar(!pausado && naTela && !document.hidden);
+
+  try {
+    const { criarCena } = await import('./cena3d');
+    canvas.after(tela);
+    tresD = criarCena(tela, cenas, () => {
+      if (tresD) voltarAoParado();
+    });
+    medida = '';
+    desenhar(); // primeiro quadro antes de mostrar
+  } catch {
+    voltarAoParado();
+    return;
+  }
+
+  raiz.classList.add('com-3d');
+  raiz.append(botao);
+  botao.addEventListener('click', () => {
+    pausado = !pausado;
+    botao.textContent = pausado ? 'Retomar animação' : 'Pausar animação';
+    animar();
+  });
+  document.addEventListener('visibilitychange', animar);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entradas) => {
+      naTela = entradas.some((e) => e.isIntersecting);
+      botao.hidden = !naTela;
+      animar();
+    }).observe(raiz);
+  }
+  window.addEventListener(
+    'pointermove',
+    (ev) => tresD?.apontar((2 * ev.clientX) / window.innerWidth - 1, (2 * ev.clientY) / window.innerHeight - 1),
+    { passive: true },
+  );
+  animar();
 }

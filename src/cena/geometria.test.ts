@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import painel from '../dados/painel.json';
 import type { Dados } from '../dados/tipos';
-import { calcularProgresso, enquadrar, projetar } from './geometria';
+import { posicionar } from './formacoes';
+import { calcularProgresso, enquadrar, GIRO_TORRES, INCLINACAO, projetar } from './geometria';
 import { montarRoteiro } from './roteiro';
 
 describe('calcularProgresso', () => {
@@ -44,7 +45,7 @@ describe('projetar', () => {
     const q = enquadrar(l, a);
     for (const { formacao: f } of cenas) {
       for (let i = 0; i < 417; i++) {
-        const [x, y, z] = f.pontos.slice(i * 3, i * 3 + 3);
+        const [x, y, z] = posicionar(f, GIRO_TORRES, INCLINACAO).slice(i * 3, i * 3 + 3);
         const p = projetar({ x, y, z }, q, l, a, 0);
         expect(p.x).toBeGreaterThanOrEqual(0);
         expect(p.x).toBeLessThanOrEqual(l);

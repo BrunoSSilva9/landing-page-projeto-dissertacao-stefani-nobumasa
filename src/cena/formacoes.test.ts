@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { interpolar, nuvem, torres } from './formacoes';
+import { interpolar, nuvem, posicionar, torres } from './formacoes';
 
 const ys = (f: ReturnType<typeof torres>, g: number) =>
   [...f.grupos].flatMap((x, i) => (x === g ? [f.pontos[i * 3 + 1]] : []));
@@ -35,6 +35,37 @@ describe('torres', () => {
     const f = torres([212, 139, 66], 4, 3);
     const chaves = new Set(Array.from({ length: 417 }, (_, i) => f.pontos.slice(i * 3, i * 3 + 3).join(',')));
     expect(chaves.size).toBe(417);
+  });
+});
+
+describe('posicionar', () => {
+  const centroX = (p: Float32Array, grupos: Uint8Array, g: number) => {
+    const xs = [...grupos].flatMap((x, i) => (x === g ? [p[i * 3]] : []));
+    return (Math.min(...xs) + Math.max(...xs)) / 2;
+  };
+
+  it('sem giro nem inclinação devolve os mesmos pontos', () => {
+    const f = torres([18, 9], 3, 1);
+    expect([...posicionar(f, 0, 0)]).toEqual([...f.pontos]);
+  });
+
+  it('cada torre gira no próprio lugar, e os nomes continuam embaixo dela', () => {
+    const f = torres([95, 88, 85, 78, 71], 3, 1);
+    const p = posicionar(f, 0.45, 0.12);
+    f.bases.forEach((b, g) => expect(Math.abs(centroX(p, f.grupos, g) - b.x)).toBeLessThan(0.6));
+  });
+
+  it('a nuvem gira em torno do centro, sem mudar o raio dos pontos', () => {
+    const f = nuvem(50, 2);
+    const p = posicionar(f, 1, 0);
+    for (let i = 0; i < 50; i++) {
+      expect(Math.hypot(p[i * 3], p[i * 3 + 1], p[i * 3 + 2])).toBeCloseTo(
+        Math.hypot(f.pontos[i * 3], f.pontos[i * 3 + 1], f.pontos[i * 3 + 2]), 4);
+    }
+  });
+
+  it('nas torres os pontos são maiores que na nuvem', () => {
+    expect(torres([9], 3, 1).raio).toBeGreaterThan(nuvem(9, 1).raio);
   });
 });
 

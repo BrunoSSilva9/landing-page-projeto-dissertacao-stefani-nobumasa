@@ -57,6 +57,12 @@
   .js .cena-palco{display:block}
   .js .cena-palco + *{margin-top:calc(64px - 100vh);margin-top:calc(64px - 100svh)}
   .cena-palco canvas{position:absolute;inset:0;width:100%;height:100%}
+  /* o 3D aparece por cima do desenho parado só quando o primeiro quadro está pronto */
+  .cena-palco canvas.cena-3d{opacity:0;transition:opacity .6s ease}
+  .com-3d .cena-palco canvas.cena-3d{opacity:1}
+  .com-3d .cena-palco canvas.cena-2d{opacity:0;transition:opacity .6s ease}
+  .cena-pausa{position:fixed;right:16px;bottom:16px;z-index:15;font:inherit;font-size:13.5px;font-weight:600;min-height:40px;padding:8px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:var(--noite);color:#fff;cursor:pointer}
+  .cena-pausa:hover{border-color:var(--ponto)}
   .cena-rotulos span{position:absolute;transform:translateX(-50%);padding-top:6px;text-align:center;font-size:12.5px;line-height:1.25;color:rgba(255,255,255,.88)}
   .cena-rotulos b{display:block;font-size:14px;color:#fff}
   .hero,.cena section.passo{position:relative;display:flex;align-items:center;padding:72px 0}
@@ -156,7 +162,11 @@
   @media (max-width:899px){
     .js .hero,.js .cena section.passo{align-items:flex-start;padding:46vh 0 40px;padding:46svh 0 40px}
     .js .hero-texto,.js .passo-texto{background:var(--noite);max-width:36rem;padding:20px 0 12px;box-shadow:0 0 14px 14px var(--noite)}
-    .js .cena section.passo{padding:44vh 0 16px;padding:44svh 0 16px}
+    .js .cena section.passo{padding:47vh 0 16px;padding:47svh 0 16px}
+    /* embaixo o botão cobriria a lista: no celular ele vai para o canto de cima */
+    .cena-pausa{bottom:auto;top:72px;right:10px;font-size:12px;min-height:34px;padding:5px 10px}
+    .cena-rotulos span{font-size:11px}
+    .cena-rotulos b{font-size:12.5px}
     .passo h2{font-size:25px;margin-bottom:10px}
     .passo .frase{font-size:16px}
     .passo .nota{margin-top:10px;font-size:14px}

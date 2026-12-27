@@ -1,6 +1,10 @@
 /** Rolagem, enquadramento e perspectiva. A mesma conta vale para o desenho parado e para o 3D. */
 export const CAMERA = { distancia: 40, fov: 35 };
 
+/** ângulos fixos das torres, para mostrar o volume (os mesmos no desenho parado e no 3D) */
+export const GIRO_TORRES = 0.45;
+export const INCLINACAO = 0.12;
+
 export type Quadro = {
   /** deslocamento do centro do desenho, em px */
   dx: number;
