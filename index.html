@@ -65,7 +65,8 @@
   .com-3d .cena-palco canvas.cena-2d{opacity:0;transition:opacity .6s ease}
   .cena-pausa{position:fixed;right:16px;bottom:16px;z-index:15;font:inherit;font-size:13.5px;font-weight:600;min-height:40px;padding:8px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:var(--noite);color:#fff;cursor:pointer}
   .cena-pausa:hover{border-color:var(--ponto)}
-  .cena-rotulos span{position:absolute;transform:translateX(-50%);padding-top:6px;text-align:center;font-size:12.5px;line-height:1.25;color:rgba(255,255,255,.88)}
+  /* nowrap: um nome quebrado em duas linhas descia para cima do texto; o flex centraliza o que passar do vão */
+  .cena-rotulos span{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;padding-top:6px;text-align:center;font-size:12.5px;line-height:1.25;color:rgba(255,255,255,.88)}
   .cena-rotulos b{display:block;font-size:14px;color:#fff}
   .hero,.cena section.passo{position:relative;display:flex;align-items:center;padding:72px 0}
   .js .hero,.js .cena section.passo{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
@@ -74,7 +75,7 @@
   .passo-texto{max-width:30rem}
   .junto{white-space:nowrap}
   /* lado a lado, o texto encolhe com a tela para o desenho não passar por cima dele */
-  @media (min-width:900px){
+  @media (min-width:900px), (min-width:560px) and (max-height:500px){
     .hero-texto{max-width:min(40rem,50vw)}
     .passo-texto{max-width:min(30rem,42vw)}
   }
@@ -179,14 +180,12 @@
     .js nav.aberto ul{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;background:var(--noite);border-bottom:1px solid rgba(255,255,255,.14);padding:4px 24px 10px}
     .js nav.aberto ul a{display:flex;align-items:center;min-height:48px;font-size:16px}
   }
-  /* até 899px o desenho fica em cima e o texto embaixo, sobre fundo sólido (mesmo corte de enquadrar()) */
-  @media (max-width:899px){
+  /* celular em pé: o desenho fica em cima e o texto embaixo, sobre fundo sólido (mesma regra de EMPILHADO) */
+  @media (max-width:559.98px), (max-width:899.98px) and (min-height:500.02px){
     .js .hero,.js .cena section.passo{align-items:flex-start;padding:46vh 0 40px;padding:46svh 0 40px}
     .js .hero-texto,.js .passo-texto{background:var(--noite);max-width:36rem;padding:20px 0 12px;box-shadow:0 0 14px 14px var(--noite)}
-    .js .cena section.passo{padding:47vh 0 16px;padding:47svh 0 16px}
-    /* embaixo o botão cobriria a lista: no celular ele vai para o canto de cima */
-    .cena-pausa{bottom:auto;top:72px;right:10px;font-size:12px;min-height:34px;padding:5px 10px}
-    .cena-rotulos span{font-size:11px}
+    .js .cena section.passo{padding:50vh 0 16px;padding:50svh 0 16px}
+    .cena-rotulos span{font-size:12px}
     .cena-rotulos b{font-size:12.5px}
     .passo h2{font-size:25px;margin-bottom:10px}
     .passo .frase{font-size:16px}
@@ -195,12 +194,36 @@
     .lista-cena li{padding:4px 0;font-size:14.5px}
     .passo .btn{margin-top:14px;padding:10px 18px}
   }
-  @media (max-width:899px){
+  @media (max-width:559.98px), (max-width:899.98px) and (min-height:500.02px){
     /* na abertura o texto sobe, para o botão do painel caber na primeira tela */
-    .js .hero{padding-top:28vh;padding-top:28svh}
-    .objetivo{margin-top:14px;font-size:16px}
-    .autora{margin-top:12px;font-size:16px}
-    .acoes{margin-top:20px}
+    .js .hero{padding-top:20vh;padding-top:20svh}
+    .hero h1{font-size:38px;margin-top:8px}
+    .contexto{font-size:14px}
+    .objetivo{margin-top:12px;font-size:15px;line-height:1.5}
+    .autora{margin-top:10px;font-size:15px}
+    .acoes{margin-top:16px}
+  }
+  /* tela baixa (celular deitado): tudo mais compacto, para o texto caber nela */
+  @media (max-height:500px){
+    .js .hero,.js .cena section.passo{padding-top:16px;padding-bottom:16px}
+    .hero h1{font-size:36px;margin-top:6px;max-width:none}
+    .contexto{font-size:14px}
+    .autora{margin-top:8px;font-size:15px}
+    .objetivo{margin-top:8px;font-size:15px;line-height:1.45}
+    .acoes{margin-top:12px}
+    .passo h2{font-size:24px;margin-bottom:8px}
+    .passo .frase{font-size:15px}
+    .passo .nota{margin-top:8px;font-size:13.5px}
+    .lista-cena{margin-top:8px}
+    .lista-cena li{padding:2px 0;font-size:14px}
+    .passo .btn{margin-top:10px;padding:10px 18px}
+  }
+  /* sem espaço para o texto "Pausar animação": botão só com ícone, no canto de cima. O nome segue no leitor de tela */
+  @media (max-width:559.98px), (max-width:899.98px) and (min-height:500.02px), (max-height:500px){
+    .cena-pausa{bottom:auto;top:72px;right:8px;width:44px;min-height:44px;padding:0}
+    .cena-pausa span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .cena-pausa::before{content:"";display:block;margin:0 auto;width:12px;height:14px;border-style:solid;border-color:currentColor;border-width:0 4px}
+    .cena-pausa[data-pausado="true"]::before{width:0;height:0;border-width:7px 0 7px 12px;border-color:transparent transparent transparent currentColor}
   }
   @media (max-width:760px){
     .grupos-dimensoes{grid-template-columns:1fr;gap:32px}

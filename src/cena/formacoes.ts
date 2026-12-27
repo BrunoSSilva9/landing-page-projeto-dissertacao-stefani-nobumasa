@@ -38,10 +38,10 @@ export function nuvem(total: number, semente: number): Formacao {
   return { pontos, grupos: new Uint8Array(total), bases: [], raio: 0.34 };
 }
 
-export function torres(contagens: number[], lado: number, semente: number): Formacao {
+export function torres(contagens: number[], lado: number, semente: number, vao = VAO): Formacao {
   const total = contagens.reduce((a, b) => a + b, 0);
   const porCamada = lado * lado;
-  const largura = contagens.length * (lado - 1) + (contagens.length - 1) * VAO;
+  const largura = contagens.length * (lado - 1) + (contagens.length - 1) * vao;
   const altura = Math.ceil(Math.max(...contagens) / porCamada) - 1;
 
   // Quem ocupa cada vaga é sorteado (Fisher-Yates): um ponto não "leva" a pessoa de uma cena para outra.
@@ -57,7 +57,7 @@ export function torres(contagens: number[], lado: number, semente: number): Form
   const bases: Formacao['bases'] = [];
   let vaga = 0;
   contagens.forEach((quantos, g) => {
-    const x0 = g * (lado - 1 + VAO) - largura / 2;
+    const x0 = g * (lado - 1 + vao) - largura / 2;
     bases.push({ x: x0 + (lado - 1) / 2, y: -altura / 2 });
     for (let k = 0; k < quantos; k++) {
       const i = ordem[vaga++];

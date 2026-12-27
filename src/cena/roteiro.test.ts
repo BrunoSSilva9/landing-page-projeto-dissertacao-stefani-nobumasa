@@ -28,6 +28,10 @@ describe('roteiro', () => {
     for (const c of cenas) for (const v of c.valores) expect(v).toBeGreaterThanOrEqual(LIMITE_PEQUENO);
   });
 
+  it('nomes curtos dos cursos, para não se encavalarem no celular', () => {
+    expect(cenas[2].rotulos).toEqual(['Adm.', 'Biol.', 'Contáb.', 'Letras', 'Agríc.']);
+  });
+
   it('um rótulo por torre; a abertura não tem rótulo', () => {
     for (const c of cenas) expect(c.rotulos).toHaveLength(c.formacao.bases.length);
     expect(cenas[0].rotulos).toEqual([]);

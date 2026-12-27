@@ -1,6 +1,6 @@
 import type { Dados } from '../dados/tipos';
 import type { Cena3d } from './cena3d';
-import { calcularProgresso, enquadrar, projetar } from './geometria';
+import { calcularProgresso, centroDaCena, enquadrar, estaLadoALado, projetar } from './geometria';
 import { desenharParado } from './parado';
 import { montarRoteiro, type Cena } from './roteiro';
 
@@ -12,7 +12,7 @@ export function escolherModo(a: { menosMovimento: boolean; economia: boolean; we
 
 /** Nome e total sob cada torre, posicionados pela mesma conta que desenha os pontos. */
 function rotular(alvo: HTMLElement, cena: Cena, largura: number, altura: number): void {
-  const q = enquadrar(largura, altura, window.innerWidth);
+  const q = enquadrar(largura, altura, estaLadoALado());
   const { bases } = cena.formacao;
   const posicoes = bases.map((b) => projetar({ ...b, z: 0 }, q, largura, altura, 0));
   const vao = posicoes.length > 1 ? posicoes[1].x - posicoes[0].x : 200;
@@ -74,7 +74,7 @@ export async function iniciarCena(raiz: HTMLElement, dados: Dados): Promise<void
     calcularProgresso(
       passos.map((p) => {
         const r = p.getBoundingClientRect();
-        return r.top + window.scrollY + r.height / 2;
+        return centroDaCena(r.top + window.scrollY, r.height, palco.clientHeight);
       }),
       window.scrollY + window.innerHeight / 2,
     );
@@ -85,6 +85,7 @@ export async function iniciarCena(raiz: HTMLElement, dados: Dados): Promise<void
     const i = Math.round(p);
     const largura = palco.clientWidth;
     const altura = palco.clientHeight;
+    if (!largura || !altura) return; // sem medida não há o que desenhar
     if (tresD) {
       if (`${largura} ${altura}` !== medida) tresD.redimensionar(largura, altura);
       tresD.irPara(p);
@@ -124,7 +125,11 @@ export async function iniciarCena(raiz: HTMLElement, dados: Dados): Promise<void
   const botao = document.createElement('button');
   botao.type = 'button';
   botao.className = 'cena-pausa';
-  botao.textContent = 'Pausar animação';
+  // no celular o texto fica só para o leitor de tela, e o CSS desenha o ícone a partir de data-pausado
+  const nome = document.createElement('span');
+  nome.textContent = 'Pausar animação';
+  botao.append(nome);
+  botao.dataset.pausado = 'false';
   let pausado = false;
   let naTela = true;
 
@@ -156,7 +161,8 @@ export async function iniciarCena(raiz: HTMLElement, dados: Dados): Promise<void
   raiz.prepend(botao); // no começo da cena: quem usa teclado o alcança antes dos textos
   botao.addEventListener('click', () => {
     pausado = !pausado;
-    botao.textContent = pausado ? 'Retomar animação' : 'Pausar animação';
+    nome.textContent = pausado ? 'Retomar animação' : 'Pausar animação';
+    botao.dataset.pausado = String(pausado);
     animar();
   });
   document.addEventListener('visibilitychange', animar);

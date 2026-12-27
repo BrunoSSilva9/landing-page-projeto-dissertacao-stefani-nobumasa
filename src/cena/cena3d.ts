@@ -3,7 +3,7 @@ import {
   MeshStandardMaterial, PerspectiveCamera, Scene, SphereGeometry, WebGLRenderer,
 } from 'three';
 import { posicionar, sorteio } from './formacoes';
-import { CAMERA, enquadrar, GIRO_TORRES, INCLINACAO } from './geometria';
+import { CAMERA, enquadrar, estaLadoALado, GIRO_TORRES, INCLINACAO } from './geometria';
 import { CORES } from './parado';
 import type { Cena } from './roteiro';
 
@@ -135,7 +135,7 @@ export function criarCena(canvas: HTMLCanvasElement, cenas: Cena[], aoFalhar: ()
     },
     redimensionar(largura, altura) {
       if (!largura || !altura) return;
-      const q = enquadrar(largura, altura, window.innerWidth);
+      const q = enquadrar(largura, altura, estaLadoALado());
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, largura < 900 ? 1.5 : 2));
       renderer.setSize(largura, altura, false);
       camera.aspect = largura / altura;

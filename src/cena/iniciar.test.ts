@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import painel from '../dados/painel.json';
 import type { Dados } from '../dados/tipos';
+import { EMPILHADO, LADO_A_LADO } from './geometria';
 import { escolherModo, iniciarCena } from './iniciar';
 
 const dados = painel as unknown as Dados;
@@ -17,7 +18,16 @@ export function montarMarcacao(): HTMLElement {
     <header data-cena="abertura"></header>
     ${['todos', 'curso', 'renda', 'pnaes'].map((c) => `<section data-cena="${c}"></section>`).join('')}
   </div>`;
-  return document.querySelector<HTMLElement>('.cena')!;
+  const raiz = document.querySelector<HTMLElement>('.cena')!;
+  medir(raiz, 1000, 700);
+  return raiz;
+}
+
+/** o jsdom não calcula layout: o tamanho do palco é dado à mão */
+function medir(raiz: HTMLElement, largura: number, altura: number) {
+  const palco = raiz.querySelector('.cena-palco')!;
+  Object.defineProperty(palco, 'clientWidth', { configurable: true, value: largura });
+  Object.defineProperty(palco, 'clientHeight', { configurable: true, value: altura });
 }
 
 describe('escolherModo', () => {
@@ -47,6 +57,7 @@ describe('cena em 3D', () => {
   let tresD: ReturnType<typeof falso.cena>;
   let naTela: (visivel: boolean) => void;
   let menosMovimento = false;
+  let ladoALado = true;
 
   const quadro = () => new Promise((r) => requestAnimationFrame(() => r(null)));
   const pausa = () => document.querySelector<HTMLButtonElement>('button.cena-pausa');
@@ -57,12 +68,16 @@ describe('cena em 3D', () => {
 
   beforeEach(() => {
     menosMovimento = false;
+    ladoALado = true;
     tresD = falso.cena();
     falso.criar.mockReset().mockReturnValue(tresD);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((tipo: string) =>
       tipo === 'webgl2' ? {} : null) as typeof HTMLCanvasElement.prototype.getContext);
     vi.spyOn(window, 'matchMedia').mockImplementation(
-      (consulta) => ({ matches: menosMovimento && consulta.includes('reduced-motion') }) as MediaQueryList,
+      (consulta) =>
+        ({
+          matches: consulta === LADO_A_LADO ? ladoALado : consulta === EMPILHADO ? !ladoALado : menosMovimento && consulta.includes('reduced-motion'),
+        }) as MediaQueryList,
     );
     vi.stubGlobal('IntersectionObserver', class {
       constructor(aviso: (e: { isIntersecting: boolean }[]) => void) {
@@ -139,21 +154,45 @@ describe('cena em 3D', () => {
     expect(tresD.animar).toHaveBeenLastCalledWith(false);
   });
 
-  it('redimensionar repassa a nova medida e reposiciona os rótulos', async () => {
-    const raiz = montarMarcacao();
-    const palco = raiz.querySelector<HTMLElement>('.cena-palco')!;
-    const medir = (l: number, a: number) => {
-      Object.defineProperty(palco, 'clientWidth', { configurable: true, value: l });
-      Object.defineProperty(palco, 'clientHeight', { configurable: true, value: a });
-    };
+  it('girar o aparelho troca o layout e reposiciona os nomes', async () => {
     // com o jsdom todas as cenas ficam em 0: a última é a escolhida, e ela tem rótulos
-    medir(1000, 700);
+    const raiz = montarMarcacao();
+    const esquerda = () => raiz.querySelector<HTMLElement>('.cena-rotulos span')!.style.left;
+    ladoALado = false;
+    medir(raiz, 360, 576);
     await iniciarCena(raiz, dados);
-    const antes = raiz.querySelector<HTMLElement>('.cena-rotulos span')!.style.left;
-    medir(360, 640);
+    const emPe = parseFloat(esquerda());
+    ladoALado = true;
+    medir(raiz, 640, 296);
     window.dispatchEvent(new Event('resize'));
     await quadro();
-    expect(tresD.redimensionar).toHaveBeenLastCalledWith(360, 640);
-    expect(raiz.querySelector<HTMLElement>('.cena-rotulos span')!.style.left).not.toBe(antes);
+    expect(tresD.redimensionar).toHaveBeenLastCalledWith(640, 296);
+    // deitado, as torres vão para a metade direita
+    expect(emPe).toBeLessThan(180);
+    expect(parseFloat(esquerda())).toBeGreaterThan(320);
+  });
+
+  it('sem medida não desenha nem lança erro; ao ganhar tamanho, desenha os 417 pontos', async () => {
+    menosMovimento = true;
+    const volume = vi.fn(() => ({ addColorStop: vi.fn() }));
+    const contexto = { createRadialGradient: volume, clearRect: vi.fn(), setTransform: vi.fn(), beginPath: vi.fn(), arc: vi.fn(), fill: vi.fn() };
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation((() => contexto) as never);
+    const raiz = montarMarcacao();
+    medir(raiz, 0, 0);
+    await iniciarCena(raiz, dados);
+    expect(volume).not.toHaveBeenCalled();
+    medir(raiz, 360, 576);
+    window.dispatchEvent(new Event('resize'));
+    await quadro();
+    expect(volume).toHaveBeenCalledTimes(417);
+  });
+
+  it('o botão de pausa informa o estado para o ícone', async () => {
+    await iniciarCena(montarMarcacao(), dados);
+    expect(pausa()!.getAttribute('data-pausado')).toBe('false');
+    expect(pausa()!.querySelector('span')!.textContent).toBe('Pausar animação');
+    pausa()!.click();
+    expect(pausa()!.getAttribute('data-pausado')).toBe('true');
+    expect(pausa()!.querySelector('span')!.textContent).toBe('Retomar animação');
   });
 });

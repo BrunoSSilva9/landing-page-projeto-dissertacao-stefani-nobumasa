@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import html from '../../index.html?raw';
 import { somarContagem } from '../dados/agregacao';
 import painel from '../dados/painel.json';
+import { EMPILHADO, LADO_A_LADO } from '../cena/geometria';
 import type { Dados, Dimensao } from '../dados/tipos';
 
 /** A landing como documento, para conferir estrutura e textos sem abrir o navegador. */
@@ -154,10 +155,27 @@ describe('história em cenas', () => {
   });
 });
 
-describe('computador estreito', () => {
-  it('a largura do texto acompanha a tela, para o desenho não passar por cima', () => {
-    const css = lerLanding().querySelector('style')!.textContent!.replace(/\s+/g, ' ');
-    expect(css).toContain('@media (min-width:900px){ .hero-texto{max-width:min(40rem,50vw)} .passo-texto{max-width:min(30rem,42vw)} }');
+describe('cenas no celular', () => {
+  const css = () => lerLanding().querySelector('style')!.textContent!.replace(/\s+/g, ' ');
+
+  it('o CSS usa as mesmas regras de layout do desenho', () => {
+    expect(css()).toContain(`@media ${LADO_A_LADO}{`);
+    expect(css()).toContain(`@media ${EMPILHADO}{`);
+    expect(css()).not.toMatch(/@media \((min-width:900px|max-width:899px)\)\{/);
+  });
+
+  it('lado a lado, a largura do texto acompanha a tela', () => {
+    expect(css()).toContain(`@media ${LADO_A_LADO}{ .hero-texto{max-width:min(40rem,50vw)} .passo-texto{max-width:min(30rem,42vw)} }`);
+  });
+
+  it('nome de torre não quebra em duas linhas e sobra igual dos dois lados', () => {
+    expect(css()).toMatch(/\.cena-rotulos span\{[^}]*display:flex;flex-direction:column;align-items:center;[^}]*white-space:nowrap/);
+  });
+
+  it('nenhum nome de torre abaixo de 12 px', () => {
+    const tamanhos = [...css().matchAll(/\.cena-rotulos (?:span|b)\{[^}]*?font-size:([\d.]+)px/g)].map((m) => Number(m[1]));
+    expect(tamanhos.length).toBeGreaterThan(0);
+    expect(Math.min(...tamanhos)).toBeGreaterThanOrEqual(12);
   });
 });
 
