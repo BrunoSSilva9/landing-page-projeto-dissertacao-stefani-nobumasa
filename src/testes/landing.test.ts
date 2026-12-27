@@ -155,6 +155,23 @@ describe('história em cenas', () => {
   });
 });
 
+describe('telas com as barras do navegador', () => {
+  const css = () => lerLanding().querySelector('style')!.textContent!.replace(/\s+/g, ' ');
+
+  it('a regra de tela baixa só vale lado a lado: empilhado, o texto não sobe sobre o desenho', () => {
+    expect(css()).not.toContain('@media (max-height:500px){');
+    expect(css()).toContain('@media (min-width:560px) and (max-height:500px){');
+  });
+
+  it('empilhado, a abertura desce o quanto a tela permite, sem esconder a nuvem à toa', () => {
+    expect(css()).toContain('padding-top:clamp(20svh,calc(100svh - 450px),46svh)');
+  });
+
+  it('o botão de pausa tem 44 px também com texto', () => {
+    expect(css()).toMatch(/\.cena-pausa\{[^}]*min-height:44px/);
+  });
+});
+
 describe('áreas de toque', () => {
   // o jsdom não calcula layout: aqui se confere a regra; a altura real é medida no navegador
   it('os links que ficam sozinhos têm pelo menos 44 px de altura', () => {

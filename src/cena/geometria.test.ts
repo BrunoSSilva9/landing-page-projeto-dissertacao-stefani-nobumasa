@@ -80,7 +80,7 @@ describe('lado a lado: computador, celular deitado e zoom de 200%', () => {
 });
 
 describe('empilhado: celular em pé', () => {
-  it.each([[320, 504], [360, 576], [390, 780], [430, 868], [768, 960]])(
+  it.each([[320, 396], [360, 426], [390, 600], [320, 504], [360, 576], [390, 780], [430, 868], [768, 960]])(
     'em %i×%i os nomes terminam antes do texto',
     (l, a) => {
       // o texto começa em 50svh; a sombra dele sobe 14 px
